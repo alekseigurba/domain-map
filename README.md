@@ -1,5 +1,9 @@
 # Domain map
 
+> [!IMPORTANT]
+> **This repository is being transformed.** More information will follow here.
+> Until then it holds Domain map 2.9.1, the latest release.
+
 A shared **map** of your organization, so flow conversations start from context instead of a blank whiteboard.
 
 The map is the fixed terrain: your domains and the business capabilities within them, each in a deliberate position. Whereas a diagram's layout is arbitrary -- rearrange it and nothing is lost -- a map anchors elements geometrically, so position carries meaning, and the terrain stays learnable across teams.
