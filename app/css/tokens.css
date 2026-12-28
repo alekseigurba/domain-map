@@ -1,0 +1,351 @@
+/* Design system: the raw tokens, with a semantic layer on top naming what each
+   one does here. The prose version lives in design-system.md at the repo root — keep the two in
+   step.
+
+   There are two themes, and the semantic layer is where they part: the raw
+   scales are the same in both, and the dark theme is the block further down
+   that says again what each semantic token is. A colour that is written
+   anywhere but in this file is a colour the dark theme cannot reach. */
+
+:root {
+  /* --- raw colours --------------------------------------------------------- */
+  --r-brand-100: #e3ebe9;
+  --r-brand-200: #c6d7d2;
+  --r-brand-300: #7ba297;
+  --r-brand-400: #427a6a;   /* the brand colour, green by default. This is the
+                              one raw scale a deployment is expected to replace;
+                              BRANDING.md says how. */
+  --r-brand-500: #376658;
+  --r-brand-600: #2c5247;
+
+  --r-haze-200: #f2f2f2;
+  --r-haze-300: #ebebeb;
+  --r-haze-400: #e5e5e5;
+  --r-haze-500: #d2d1d1;
+  --r-haze-600: #bdbdbd;
+
+  /* haze tinted toward the brand green: the chrome's surfaces and lines */
+  --r-sage-200: #eff4f2;
+  --r-sage-300: #e7eeeb;
+  --r-sage-400: #e1e9e6;
+  --r-sage-500: #cfdbd7;
+  --r-sage-600: #b7c6c1;
+
+  --r-charcoal-200: #c9c9c9;
+  --r-charcoal-300: #686868;
+  --r-charcoal-400: #282828;
+  --r-charcoal-500: #141414;
+  --r-charcoal-600: #000000;
+
+  /* what sage and charcoal are to the light theme, for the dark one: the
+     chrome's surfaces and lines from 700 up to 300, tinted toward the brand
+     green as sage is, and the two inks that are read on them */
+  --r-night-100: #e4eae7;
+  --r-night-200: #9ca6a2;
+  --r-night-300: #47524e;
+  --r-night-400: #313836;
+  --r-night-500: #282e2c;
+  --r-night-600: #1b1f1e;
+  --r-night-700: #131615;
+
+  --r-neutral-white: #ffffff;
+  --r-azure-400: #014bb3;
+  --r-dark-azure-100: #d6e6ff;
+  --r-amethyst-400: #4925cb;
+  --r-dark-amethyst-100: #e6d4ff;
+  --r-ember-400: #e8685c;
+  --r-orange-400: #ff7429;
+  --r-red-400: #b00c15;
+  --r-red-100: #fef6f6;
+  --r-green-400: #298535;
+  --r-blue-400: #3e5c73;
+  --r-focused-400: #0071e3;
+
+  /* --- type ---------------------------------------------------------------- */
+  /* the display face: the page title and every label drawn inside the map
+  (domain titles, capability text), so it carries the map's character and
+  has to stay legible when the SVG scales it down. */
+  --font-heading: "Poppins";
+
+  /* the reading face: body copy and all the chrome — panels, controls, tables, the footer.*/
+  --font-text: "Poppins";
+
+  --fs-200: 13px;
+  --fs-300: 14px;
+  --fs-400: 16px;
+  --fs-500: 22px;
+  --fs-600: 28px;
+  --fs-700: 36px;
+  --fs-800: 46px;
+  --fs-900: 56px;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-semibold: 600;
+
+  --lh-xs: 1.1;
+  --lh-s: 1.2;
+  --lh-m: 1.5;
+  --lh-l: 1.7;
+
+  /* --- spacing, radius, icons ---------------------------------------------- */
+  --space-025: 0.25rem;  /* 4px */
+  --space-050: 0.5rem;   /* 8px */
+  --space-075: 0.75rem;  /* 12px */
+  --space-100: 1rem;     /* 16px */
+  --space-150: 1.5rem;   /* 24px */
+  --space-200: 2rem;     /* 32px */
+
+  --radius-s: 0.25rem;
+  --radius-m: 0.5rem;
+  --radius-l: 0.75rem;
+  --radius-xl: 1rem;
+
+  --icon-s: 16px;
+  --icon-m: 24px;
+  --icon-l: 32px;
+
+  /* --- what they mean here -------------------------------------------------- */
+  /* Native controls, scroll bars and the browser's own dialogs are drawn by
+     the browser, and this is how it is told which theme to draw them in. */
+  color-scheme: light;
+
+  --ink: var(--r-charcoal-400);
+  --ink-soft: var(--r-charcoal-300);
+  --ink-strong: var(--r-charcoal-600); /* what is being typed into a field */
+  --ink-invert: var(--r-neutral-white); /* on a control filled with the brand colour or the orange */
+  --paper: var(--r-neutral-white);   /* the stage — the lightest surface */
+  --chrome: var(--r-sage-200);       /* header, footer, sidebars — a shade darker */
+  --chrome-hover: var(--r-sage-400);
+  --line: var(--r-sage-500);
+  --line-strong: var(--r-sage-600);
+  --line-quiet: var(--r-charcoal-200); /* an edge that says "only a note" */
+  --selection: var(--r-focused-400);
+  --selection-ink: var(--r-neutral-white); /* on a control filled with the selection */
+  /* Which of the two role layers a person's card is on: a band down its edge.
+     Warm against cool, the pair that stays two colours to nearly every eye,
+     and neither is the selection's blue, the brand's green or the orange that
+     says unsaved. */
+  --role-product: #d97a1f;
+  --role-engineering: #17938c;
+  --selected-row: var(--r-brand-200); /* a step past the hover, which is sage too */
+  --danger: var(--r-red-100);
+  --error: var(--r-red-400);         /* a border or an edge on what went wrong */
+  --error-ink: #8c2f18;              /* the sentence that says what did */
+  --swatch-edge: rgb(0 0 0 / 25%);   /* round a swatch, so a pale one still has an outline */
+  --scrim: rgb(20 20 20 / 8%);       /* over the page behind a dialog */
+  /* A shadow is cast in black whatever the theme, and what changes is how much
+     of it is needed: next to nothing shows against a page that is already
+     dark, so the dark theme lays it on three times as thick. */
+  --shadow-weight: 1;
+
+  /* Chrome runs on the text face at the two smallest steps. */
+  --fs-xs: var(--fs-200);
+  --fs-s: var(--fs-300);
+  --fs-m: var(--fs-500);
+
+  /* Minimal, consistent spacing, taken from the scale above. */
+  --gap-1: var(--space-025);
+  --gap-2: var(--space-050);
+  --gap-3: var(--space-075);
+  --gap-4: var(--space-100);
+
+  /* The stock palette: 24 shape fills, in the order the swatch grid shows them —
+     six across, four down, each column one family: greens, blues, pinks and
+     purples, yellows, oranges and browns, reds. A 12 or 18 swatch palette keeps
+     the top two or three rows, so every family stays in it. */
+  --c1:  #7ba297;
+  --c2:  #7fc6d8;
+  --c3:  #e8bbd5;
+  --c4:  #fede49;
+  --c5:  #b06a46;
+  --c6:  #f57a8c;
+
+  --c7:  #51a45c;
+  --c8:  #3c94a3;
+  --c9:  #a1a4ec;
+  --c10: #fee986;
+  --c11: #d36e3b;
+  --c12: #e08aac;
+
+  --c13: #77bc80;
+  --c14: #5985ab;
+  --c15: #a86cd1;
+  --c16: #d3b23b;
+  --c17: #f2c3aa;
+  --c18: #f66598;
+
+  --c19: #0d9c08;
+  --c20: #aedbe6;
+  --c21: #a85bad;
+  --c22: #f1982b;
+  --c23: #9f4e4e;
+  --c24: #d86161;
+
+  /* Shape ink */
+  --capability-border: rgba(40, 40, 40, 0.22);
+  --capability-border-width: 6px;
+  /* Both are grey: a line says where a relationship runs, and the colour on the
+     map belongs to the shapes. They are told apart by weight and tone instead —
+     a public line crosses a boundary and is drawn dark and fine, an internal one
+     is plumbing within a domain and is drawn broad and pale, so it reads as
+     something the shapes sit on rather than something between them. */
+  --connector-public: #757575;
+  --connector-public-width: 5px;
+  --connector-internal: #9a9a9a;
+  --connector-internal-width: 7px;
+  /* Lines on the presentation layer. A darker relative of the touchpoint blue,
+     so they belong to the shapes they join while the saturation tells them
+     apart from the two greys the terrain is drawn in. */
+  --connector-presentation: #3c94a3;
+  --connector-presentation-width: 5px;
+  /* A picked line stops being terrain for as long as it is picked: it is drawn
+     heavier than either of them, so it is unmistakable among the lines it
+     crosses. */
+  --connector-selected-width: 11px;
+  /* The widths above are in map units, so they scale with the zoom. These hold
+     what is drawn between two widths on screen: zoomed out, a line never thins
+     past the first — a picked one past its own, so it still reads as picked —
+     and zoomed far in it never swells past the second. */
+  --connector-least: 2.25px;
+  --connector-selected-least: 4.5px;
+  --connector-most: 14px;
+  /* How near a line the pointer has to come to take it, on screen: wider under
+     a finger, which is not as fine as a cursor. */
+  --connector-reach: 20px;
+  --connector-reach-touch: 40px;
+  /* How much white a feature's bubble lays over its capability: enough that it
+     reads as a thing in the oval, not so much that the oval's colour is lost
+     under it. */
+  --feature-fill-opacity: 0.62;
+  /* The markers Draw mode draws with. A flow traced over the map has to read
+     against every fill in the palette and against the greys the lines are drawn
+     in, so these are the saturated ends of the raw scales, where the palette is
+     pale; and ink, the black every whiteboard has, for a word written beside a
+     route. A stroke names its marker rather than carrying a colour, so
+     restating one of these recolours what has already been drawn. */
+  --marker-red: var(--r-red-400);
+  --marker-orange: var(--r-orange-400);
+  --marker-green: var(--r-green-400);
+  --marker-blue: var(--r-azure-400);
+  --marker-ink: var(--r-charcoal-400);
+  /* How wide a marker is on screen as a stroke is made, at any zoom. The stroke
+     keeps that width in the map's own units, and from then on thins and
+     thickens with the terrain it was drawn on. */
+  --marker-width: 6px;
+  --snap-r: 3.2px;
+  /* Domain opacity is per domain, set on the shape itself — not a token. */
+
+  /* Chrome controls: every sidebar button is one of these. */
+  --chip-h: 24px;
+  --chip-radius: var(--radius-m);
+  --rail-w: 28px;             /* what is left of a collapsed panel */
+  /* An area's border, the weight a capability's is: a line that holds a team
+     together has to read from further out than the shapes inside it. */
+  --area-border-width: 6px;
+  /* The menu and the details panel, which are the same width. Wide enough that
+     a capability's title and a field's label are read rather than cut short;
+     capped, so a small laptop keeps a stage between the two. */
+  --panel-w: min(300px, 24vw);
+  /* The details column while the Assistant has it: a prompt, an answer and a
+     card's reasoning are sentences, and the width the fields live in sets them
+     five words to the line. Capped, for the same small laptop. */
+  --assistant-w: min(420px, 40vw);
+}
+
+/* --- the dark theme ------------------------------------------------------------ */
+
+/* The same tokens, said again. Everything the page draws itself with is one of
+   them, so this block is the whole of the dark theme: nothing in layout.css,
+   diagram.css or login.css knows there are two.
+
+   `data-theme` is on the root before the first paint: js/theme-first.js puts
+   it there from what this browser chose, or from what the system prefers when
+   it has not chosen. One selector, then, rather than this block written twice —
+   once here and once under a media query — which without a build step is two
+   lists to keep in step, and two a brand would have to restate.
+
+   The attribute selector also outranks a plain `:root`. A brand.css written
+   before there was a dark theme says what its light tokens are and nothing
+   else, and loads last; were this block no stronger than that, its light paper
+   would win here too and the page would come out half of each. A brand that
+   wants a say in the dark theme says it under this same selector.
+
+   What is not here is the map's palette. --c1 … --c24 are a map's colours, not
+   the chrome's: they are copied into a map file when its palette is edited, so
+   they mean the same thing whatever the theme. How a swatch is drawn on dark
+   paper is worked out from the swatch itself — `darkCounterpart` in
+   geometry.js — unless the stylesheet names it, as --c1-dark … --c24-dark. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink: var(--r-night-100);
+  --ink-soft: var(--r-night-200);
+  --ink-strong: var(--r-neutral-white);
+  /* --ink-invert stays white: the fills it is read on — the brand colour, the
+     orange of unsaved work — are the same fills in both themes. */
+  --paper: var(--r-night-700);       /* the stage — here the darkest surface */
+  --chrome: var(--r-night-600);      /* header, footer, sidebars — a shade lighter */
+  --chrome-hover: var(--r-night-500);
+  --line: var(--r-night-400);
+  --line-strong: var(--r-night-300);
+  --line-quiet: var(--r-charcoal-300);
+  /* The light theme's blue is as bright as a blue can be and still carry white
+     type. Against dark paper it is a dull line, so the selection steps up to a
+     blue that reads there, and what is written on it turns dark instead. */
+  --selection: #4a9bff;
+  --selection-ink: var(--r-night-700);
+  /* The same two hues, lifted so they read as colour against dark paper. */
+  --role-product: #f0a24e;
+  --role-engineering: #45c2b8;
+  /* Mixed from the brand colour rather than named: the light theme's row is
+     brand-200, a tint a brand restates by hand, and this way a brand that has
+     never heard of the dark theme still gets a selected row in its own colour. */
+  --selected-row: color-mix(in srgb, var(--r-brand-400) 38%, var(--r-night-600));
+  --danger: #3a1c1c;
+  --error: #f1857c;
+  --error-ink: #f3a092;
+  --swatch-edge: rgb(255 255 255 / 30%);
+  --scrim: rgb(0 0 0 / 30%);
+  --shadow-weight: 3;
+
+  /* A capability's rim was a darker edge on a light map; here it is the same
+     edge, a shade darker than the fill it runs round. Lightened instead, it
+     glows, and every shape on the map looks switched on. */
+  --capability-border: rgba(0, 0, 0, 0.3);
+  /* The lines swap ends of the scale and keep their meaning: a public line is
+     still the one that stands out from the paper, now by being light, and an
+     internal one still sinks towards it. */
+  --connector-public: #b4b8b1;
+  --connector-internal: #71766e;
+  --connector-presentation: #57b5c5;
+  /* The marker every whiteboard has is the one the page's own type is written
+     in: black on light paper, and here the light ink, or a word written beside
+     a route would be dark on dark. The four colours read on either paper. */
+  --marker-ink: var(--r-night-100);
+}
+
+* { box-sizing: border-box; }
+
+/* A `display` rule in author CSS beats the UA's [hidden] { display: none },
+   so anything flex or grid would stay on screen while marked hidden. */
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-text);
+  font-size: var(--fs-400);
+  line-height: var(--lh-m);
+  color: var(--ink);
+  background: var(--paper);
+  overflow: hidden; /* the map fits the screen; nothing scrolls but the panels */
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: var(--ink);
+}

@@ -1,0 +1,45 @@
+{
+  "name": "domain-map",
+  "version": "2.9.1",
+  "description": "A shared map of your organization: domains and business capabilities in deliberate positions, with flows drawn on top.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alekseigurba/domain-map.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./scripts/server.mjs",
+    "./auth": "./scripts/auth.mjs",
+    "./roles": "./scripts/roles.mjs",
+    "./app/*": "./app/*",
+    "./seed/*": "./seed/*",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "domain-map": "./scripts/serve.mjs",
+    "create-domain-map-app": "./scripts/create-app.mjs"
+  },
+  "files": [
+    "app",
+    "scripts",
+    "scaffold",
+    "seed",
+    "tests",
+    "CHANGELOG.md",
+    "LICENSE",
+    "design-system.md",
+    "docs"
+  ],
+  "scripts": {
+    "start": "node --env-file=dev.env scripts/serve.mjs app 8000",
+    "make-administrator": "node --env-file-if-exists=dev.env scripts/make-administrator.mjs",
+    "test": "node tests/defaults.test.mjs && node tests/geometry.test.mjs && node tests/viewport.test.mjs && node tests/zoom.test.mjs && node tests/strokes.test.mjs && node tests/layers.test.mjs && node tests/seed.test.mjs && node tests/links.test.mjs && node tests/suggestions.test.mjs && node tests/auth.test.mjs && node tests/security.test.mjs && node tests/versions.test.mjs && node tests/people.test.mjs && node tests/directory.test.mjs && node tests/assistant.test.mjs && node tests/consumer.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.0"
+  }
+}

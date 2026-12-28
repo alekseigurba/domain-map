@@ -1,0 +1,564 @@
+{
+  "version": 7,
+  "title": "BNPL provider",
+  "palette": [
+    "#7ba297",
+    "#7fc6d8",
+    "#e8bbd5",
+    "#fede49",
+    "#dd8c62",
+    "#f57a8c",
+    "#51a45c",
+    "#3c94a3",
+    "#a1a4ec",
+    "#fee986",
+    "#d36e3b",
+    "#e08aac",
+    "#a4d9ab",
+    "#5985ab",
+    "#a86cd1",
+    "#d3b23b",
+    "#f2c3aa",
+    "#f66598",
+    "#13c60c",
+    "#aedbe6",
+    "#a85bad",
+    "#f1982b",
+    "#9f4e4e",
+    "#f56747"
+  ],
+  "layers": [
+    {
+      "key": "areas",
+      "dimmed": true
+    },
+    {
+      "key": "core"
+    },
+    {
+      "key": "presentation"
+    },
+    {
+      "key": "engineering"
+    },
+    {
+      "key": "product"
+    }
+  ],
+  "areas": [
+    {
+      "key": "checkout-risk",
+      "title": "Checkout & Risk",
+      "description": "The purchase as it happens: deciding whether to lend, and carrying the order through.",
+      "shape": { "position": "-130,-20", "color": 14, "size": 48, "weight": "bold", "titleScale": 1, "opacity": 10 }
+    },
+    {
+      "key": "money-movement",
+      "title": "Money Movement",
+      "description": "What is owed and what is paid: the ledger, repayments, and settling with merchants.",
+      "shape": { "position": "158,171", "titleAngle": 90, "color": 7, "size": 48, "weight": "bold", "titleScale": 1, "opacity": 10 }
+    },
+    {
+      "key": "customer-merchant",
+      "title": "Customer &\nMerchant",
+      "description": "Who the business deals with, and the portal merchants reach it through.",
+      "shape": { "position": "50,-21", "titleAngle": 267.4, "color": 15, "size": 48, "weight": "bold", "titleScale": 1, "opacity": 10 }
+    }
+  ],
+  "domains": [
+    {
+      "key": "customer-merchant-management",
+      "area": "customer-merchant",
+      "title": "Customer\n& Merchant Management",
+      "shape": { "position": "4450,-1222", "titlePosition": "234,-2", "color": 3, "size": 48, "weight": "regular", "titleScale": 1, "opacity": 20 }
+    },
+    {
+      "key": "credit-risk-assessment",
+      "area": "checkout-risk",
+      "title": "Credit & Risk\nAssessment",
+      "shape": { "position": "2558,-1132", "titlePosition": "73,-354", "color": 9, "size": 48, "weight": "regular", "titleScale": 1, "titleWidth": 824, "opacity": 20 }
+    },
+    {
+      "key": "checkout-order-processing",
+      "area": "checkout-risk",
+      "title": "Checkout & Order Processing",
+      "shape": { "position": "3307,-1147", "titlePosition": "111,-187", "color": 1, "size": 48, "weight": "regular", "titleScale": 1, "titleWidth": 451, "opacity": 20 }
+    },
+    {
+      "key": "treasury-merchant-settlements",
+      "area": "money-movement",
+      "title": "Treasury &\nMerchant\nSettlements",
+      "shape": { "position": "4476,-142", "titlePosition": "147,176", "color": 5, "size": 48, "weight": "regular", "titleScale": 1, "titleWidth": 605, "opacity": 20 }
+    },
+    {
+      "key": "core-ledger-repayment",
+      "area": "money-movement",
+      "title": "Core Ledger & Repayment",
+      "shape": { "position": "3392,99", "titlePosition": "-247,40", "color": 2, "size": 48, "weight": "regular", "titleScale": 1, "opacity": 20 }
+    }
+  ],
+  "capabilities": [
+    {
+      "key": "identity-access",
+      "domain": "customer-merchant-management",
+      "title": "Identity & Access",
+      "description": "Handles user registration, authentication, permissions, and profile management for both consumers and merchants",
+      "shape": { "position": "193,199", "color": 3, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 0 }
+    },
+    {
+      "key": "merchant-onboarding",
+      "domain": "customer-merchant-management",
+      "title": "Merchant Onboarding",
+      "description": "Manages merchant registration, store API integrations, product catalogs, risk categorization, and fee agreements",
+      "shape": { "position": "-80,221", "color": 3, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 0 }
+    },
+    {
+      "key": "customer-profile",
+      "domain": "customer-merchant-management",
+      "title": "Customer Profile",
+      "description": "Maintains customer states, payment history, saved cards, and preferences",
+      "shape": { "position": "-95,-11", "color": 3, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 0 }
+    },
+    {
+      "key": "kyc-aml-compliance",
+      "domain": "credit-risk-assessment",
+      "title": "KYC / AML Compliance",
+      "description": "Validates customer identity and screens for money-laundering risk during onboarding. Runs regulatory checks against watchlists and sanctions databases, and halts accounts that fail compliance thresholds.",
+      "shape": { "position": "-218,145", "color": 9, "size": 36, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 0 }
+    },
+    {
+      "key": "fraud-detection",
+      "domain": "credit-risk-assessment",
+      "title": "Fraud Detection",
+      "description": "Detects fraudulent and synthetic identities using device fingerprints, velocity patterns, and behavioral signals. Returns a risk score or block decision in real-time to gate checkout, and streams ongoing signals to compliance monitoring.",
+      "shape": { "position": "199,136", "color": 9, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 1 }
+    },
+    {
+      "key": "limit-management",
+      "domain": "credit-risk-assessment",
+      "title": "Limit Management",
+      "description": "Sets and adjusts the maximum credit a customer can borrow based on risk profile and account behavior. Enforces spending caps at checkout and resets limits dynamically as the underwriting engine updates risk scores.",
+      "shape": { "position": "-167,-76", "color": 9, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 2 }
+    },
+    {
+      "key": "underwriting-engine",
+      "domain": "credit-risk-assessment",
+      "title": "Underwriting Engine",
+      "description": "Scores creditworthiness in milliseconds at checkout by fusing internal transaction history, credit bureau data, and alternative signals. Returns an approval, decline, or manual-review decision that gates the purchase and sets the customer's initial limit.",
+      "shape": { "position": "210,-70", "color": 9, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 3 }
+    },
+    {
+      "key": "checkout-engine",
+      "domain": "checkout-order-processing",
+      "title": "Checkout Engine",
+      "description": "Renders and orchestrates the point-of-sale experience for BNPL purchases. Integrates into partner merchant websites to present payment options, collects customer data, and requests real-time risk decisions before committing an order.",
+      "shape": { "position": "105,22", "color": 1, "size": 48, "weight": "regular", "scale": 1.4, "stretch": 2, "opacity": 100, "order": 0 }
+    },
+    {
+      "key": "order-management",
+      "domain": "checkout-order-processing",
+      "title": "Order Management",
+      "description": "Owns the lifecycle of each purchase from authorization through fulfillment. Moves orders through state transitions (Authorized, Captured, Shipped, Cancelled) and feeds downstream systems with events that trigger lending and settlement.",
+      "shape": { "position": "-69,301", "color": 1, "size": 36, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 1 }
+    },
+    {
+      "key": "virtual-card-issuance",
+      "domain": "checkout-order-processing",
+      "title": "Virtual Card Issuance",
+      "description": "Mints single-use virtual card numbers on demand when a customer uses BNPL at a non-partner merchant. Each card is pre-funded with the exact transaction amount and blocked from further use after one charge.",
+      "shape": { "position": "306,220", "color": 1, "size": 36, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 2 }
+    },
+    {
+      "key": "merchant-settlement",
+      "domain": "treasury-merchant-settlements",
+      "title": "Merchant Settlement",
+      "description": "Calculates payouts owed to merchants after deducting BNPL transaction fees (merchant discount rate), managing the payout queue",
+      "shape": { "position": "-185,-265", "color": 5, "size": 36, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 1 }
+    },
+    {
+      "key": "dispute-refund-management",
+      "domain": "treasury-merchant-settlements",
+      "title": "Dispute & Refund Management",
+      "description": "Processes customer chargebacks, returns, and merchant refunds, automatically adjusting loan balances",
+      "shape": { "position": "-16,-70", "color": 5, "size": 36, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 2 }
+    },
+    {
+      "key": "treasury-liquidity",
+      "domain": "treasury-merchant-settlements",
+      "title": "Treasury & Liquidity",
+      "description": "Monitors cash flow, funding facilities, and currency conversions to ensure capital is available to pay merchants before customers pay back",
+      "shape": { "position": "-196,154", "color": 5, "size": 32, "weight": "regular", "scale": 1, "stretch": 2, "opacity": 100, "order": 3 }
+    },
+    {
+      "key": "collections-delinquency",
+      "domain": "core-ledger-repayment",
+      "title": "Collections & Delinquency",
+      "description": "Manages dunning processes, late fees, automated reminders, and handoffs to external collection agencies",
+      "shape": { "position": "-461,-112", "color": 2, "size": 32, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 0 }
+    },
+    {
+      "key": "loan-management",
+      "domain": "core-ledger-repayment",
+      "title": "Loan Management",
+      "description": "Structures individual purchases into specific loan agreements (e.g., Pay-in-4, monthly installments) with precise payment schedules",
+      "shape": { "position": "-335,-373", "color": 2, "size": 36, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 1 }
+    },
+    {
+      "key": "payment-gateway-integration",
+      "domain": "core-ledger-repayment",
+      "title": "Payment Gateway Integration",
+      "description": "Interfaces with external processors (Stripe, Adyen, ACH) to charge cards or bank accounts for repayments",
+      "shape": { "position": "134,25", "color": 2, "size": 36, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 2 }
+    },
+    {
+      "key": "ledger-engine",
+      "domain": "core-ledger-repayment",
+      "title": "Ledger Engine",
+      "description": "Serves as the immutable financial system of record tracking debits, credits, and account balances",
+      "shape": { "position": "73,-247", "color": 2, "size": 48, "weight": "regular", "scale": 1.4, "stretch": 2, "opacity": 100, "order": 3 }
+    },
+    {
+      "key": "customer-service-portal",
+      "area": "money-movement",
+      "title": "Customer Service Portal",
+      "description": "[Internal Operations Tooling Layer] A high-security internal dashboard sitting behind an Enterprise Identity Provider (Okta, Azure AD).",
+      "shape": { "position": "3950,279", "color": 24, "size": 48, "weight": "regular", "scale": 1.6, "stretch": 2, "opacity": 100, "order": 3 }
+    }
+  ],
+  "touchpoints": [
+    {
+      "key": "customer-app",
+      "title": "Customer App",
+      "description": "A Mobile & Web Frontend that sits on top of your architecture and communicates with the backend exclusively via an API Gateway to handle routing, authentication, and session tokens.\n",
+      "shape": { "position": "2435,-367", "color": 1, "size": 48, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 0 },
+      "connectors": [
+        {
+          "to": "order-management",
+          "description": "View past purchases",
+          "fromPoint": 23,
+          "toPoint": 11,
+          "lineStyle": "curved",
+          "anchored": true
+        },
+        {
+          "to": "loan-management",
+          "description": "Fetch the amortization schedule.",
+          "fromPoint": 0,
+          "toPoint": 13,
+          "lineStyle": "curved",
+          "anchored": true
+        },
+        {
+          "to": "payment-gateway-integration",
+          "description": "[Pay Now] Securely process the card or ACH transaction.",
+          "fromPoint": 1,
+          "toPoint": 14,
+          "lineStyle": "curved",
+          "anchored": true,
+          "bendPoints": [
+            2894,
+            -198
+          ]
+        }
+      ]
+    },
+    {
+      "key": "back-office",
+      "title": "Back office",
+      "description": "[Internal Operations Tooling Layer] Internal Back-Office Suite. Simalrly to CS Portal, strictly partitioned using Role-Based Access Control (RBAC).",
+      "shape": { "position": "2294,-652", "color": 2, "size": 48, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 1 },
+      "connectors": [
+        {
+          "to": "underwriting-engine",
+          "description": "Manually review flagged transactions that hit \"grey areas.\"",
+          "fromPoint": 23,
+          "toPoint": 10,
+          "lineStyle": "curved",
+          "anchored": true
+        },
+        {
+          "to": "fraud-detection",
+          "description": "Manually review flagged transactions that hit \"grey areas.\"",
+          "fromPoint": 1,
+          "toPoint": 9,
+          "lineStyle": "curved",
+          "anchored": true
+        }
+      ]
+    },
+    {
+      "key": "finance-treasury-ops",
+      "area": "money-movement",
+      "title": "Finance/ Treasury Ops",
+      "description": "[Internal Operations Tooling Layer]",
+      "shape": { "position": "4962,-207", "color": 16, "size": 52, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 2 },
+      "connectors": [
+        {
+          "to": "treasury-liquidity",
+          "description": "Monitor debt facility drawdowns and track total capital deployed.",
+          "fromPoint": 11,
+          "toPoint": 23,
+          "lineStyle": "curved",
+          "anchored": true
+        },
+        {
+          "to": "merchant-settlement",
+          "description": "Approve massive daily bulk payouts engineered by the Merchant Settlement domain.",
+          "fromPoint": 13,
+          "toPoint": 1,
+          "lineStyle": "curved",
+          "anchored": true
+        }
+      ]
+    },
+    {
+      "key": "merchant-portal",
+      "area": "customer-merchant",
+      "title": "Merchant Portal",
+      "description": "A standalone web application accessible via a strict merchant login page, hitting specific merchant-facing API Gateway routes.",
+      "shape": { "position": "4966,-726", "color": 18, "size": 48, "weight": "regular", "scale": 1.2, "stretch": 2, "opacity": 100, "order": 3 },
+      "connectors": [
+        {
+          "to": "merchant-settlement",
+          "description": "Fetches read-only views from the Merchant Settlement domain to show daily sales and settlement payouts.",
+          "fromPoint": 12,
+          "toPoint": 22,
+          "lineStyle": "curved",
+          "anchored": true
+        },
+        {
+          "to": "merchant-onboarding",
+          "description": "Writes to the Merchant Onboarding domain to change bank payout details or api keys.",
+          "fromPoint": 13,
+          "toPoint": 4,
+          "lineStyle": "curved",
+          "anchored": true
+        },
+        {
+          "to": "dispute-refund-management",
+          "description": "Pshes an event to the Dispute & Refund Management domain to process a store refund.",
+          "fromPoint": 11,
+          "toPoint": 21,
+          "lineStyle": "curved",
+          "anchored": true
+        }
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "from": "fraud-detection",
+      "to": "kyc-aml-compliance",
+      "description": "The fraud engine continuously streams device fingerprints and behavioral signals to the compliance service to flag synthetic identity attempts before document verification begins.",
+      "fromPoint": 12,
+      "toPoint": 0,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "underwriting-engine",
+      "to": "limit-management",
+      "description": "Once the underwriting engine calculates a customer's real-time risk profile, it instantly pushes that data to Limit Management to issue, freeze, or adjust the user's spending limit.",
+      "fromPoint": 12,
+      "toPoint": 0,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "checkout-engine",
+      "to": "order-management",
+      "description": "[The Core Purchase Path]  The checkout UI acts as the upstream feeder. It hands off finalized shopping carts to the Order Domain, which assumes ownership of the state machine (e.g., changing from Pending to Authorized).",
+      "fromPoint": 8,
+      "toPoint": 19,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "virtual-card-issuance",
+      "to": "order-management",
+      "description": "When a customer uses the BNPL app at a non-partner store, the Order Domain triggers the card issuance service to instantly mint a single-use Visa/Mastercard pre-funded with the exact order total.",
+      "fromPoint": 11,
+      "toPoint": 23,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "payment-gateway-integration",
+      "to": "ledger-engine",
+      "description": "Every time a scheduled card charge or ACH pull succeeds or fails, the Gateway publishes an event that the Ledger consumes to maintain its strict, double-entry financial system of record.",
+      "fromPoint": 18,
+      "toPoint": 5,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "loan-management",
+      "to": "collections-delinquency",
+      "description": "The moment a loan installment crosses its due date without a corresponding \"paid\" event, Loan Management automatically flags the asset as delinquent and transfers custody to the Collections engine.",
+      "fromPoint": 7,
+      "toPoint": 19,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "checkout-engine",
+      "to": "underwriting-engine",
+      "description": "Checkout synchronously requests a creditworthiness decision from Underwriting within ~200ms SLA. The approval gates whether the transaction proceeds.",
+      "fromPoint": 12,
+      "toPoint": 0,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "checkout-engine",
+      "to": "fraud-detection",
+      "description": "Checkout synchronously requests a fraud assessment from Fraud Detection within ~200ms SLA. A fraud block or escalation to manual review halts the transaction.",
+      "fromPoint": 11,
+      "toPoint": 23,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "order-management",
+      "to": "loan-management",
+      "description": "Order Management publishes a Captured event when the merchant ships or the authorization is confirmed. Loan Management consumes this to break the purchase into an amortization schedule and lock in the lending terms.",
+      "fromPoint": 9,
+      "toPoint": 21,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "loan-management",
+      "to": "ledger-engine",
+      "description": "[The Core Purchase Path] Loan Management cannot operate in a silo. Every generated payment schedule must create a corresponding asset/liability entry in the Ledger Engine to lock in the accounting balance.",
+      "fromPoint": 2,
+      "toPoint": 13,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "order-management",
+      "to": "merchant-settlement",
+      "description": "[The Settlement & Payout Path] When a merchant ships a physical product, the Order Domain fires a Captured event. This event tells Merchant Settlement that it is officially time to queue up the money owed to the retailer.",
+      "fromPoint": 2,
+      "toPoint": 13,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "merchant-settlement",
+      "to": "merchant-onboarding",
+      "description": "[The Settlement & Payout Path] To calculate the exact payout, the Settlement engine must reach into the Onboarding domain to fetch the specific merchant's contract details (e.g., deducting a 3.5% Merchant Discount Rate fee from the total).",
+      "fromPoint": 19,
+      "toPoint": 8,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "dispute-refund-management",
+      "to": "ledger-engine",
+      "description": "If a customer initiates a return, the Dispute domain calculates the refund structure. It instructs Loan Management to rewrite or cancel future installments and orders the Ledger to balance the books.",
+      "fromPoint": 12,
+      "toPoint": 0,
+      "lineStyle": "curved",
+      "anchored": false
+    },
+    {
+      "from": "dispute-refund-management",
+      "to": "loan-management",
+      "description": "[The Post-Purchase Lifecycle] If a customer initiates a return, the Dispute domain calculates the refund structure. It instructs Loan Management to rewrite or cancel future installments and orders the Ledger to balance the books.",
+      "fromPoint": 13,
+      "toPoint": 22,
+      "lineStyle": "curved",
+      "anchored": true
+    },
+    {
+      "from": "customer-profile",
+      "to": "checkout-engine",
+      "description": "[Personalization & Auto-fill] To maximize conversion rates, the Checkout Engine queries the Customer Profile to pull saved shipping addresses, phone numbers, and preferred payment methods. This allows for a \"one-click\" checkout experience.",
+      "fromPoint": 12,
+      "toPoint": 0,
+      "lineStyle": "straight",
+      "anchored": true
+    },
+    {
+      "from": "merchant-onboarding",
+      "to": "checkout-engine",
+      "description": "[Feature Flags & Branding] The Checkout UI dynamically adjusts based on the merchant’s profile. For example, it checks the merchant's contract to see if they support Pay-in-4, Long-term Financing (0% APR), or both, and displays the correct promotional messaging on the store's product page.",
+      "fromPoint": 12,
+      "toPoint": 0,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "customer-profile",
+      "to": "payment-gateway-integration",
+      "description": "[Auto-Debit] When an installment is due, the Repayment engine pulls the active, tokenized payment method (e.g., a debit card or ACH token) securely saved within the Customer Profile to execute the automated clearing house or card charge.",
+      "fromPoint": 10,
+      "toPoint": 21,
+      "lineStyle": "curved",
+      "anchored": true,
+      "bendPoints": [
+        3836,
+        -622
+      ]
+    },
+    {
+      "from": "merchant-onboarding",
+      "to": "dispute-refund-management",
+      "description": "[The Chargeback Link] If a customer demands a refund because an item never arrived, the Dispute/Repayments system checks the Merchant Profile to see their specific return policies, settlement reserve requirements, and automated dispute resolution workflows.",
+      "fromPoint": 6,
+      "toPoint": 17,
+      "lineStyle": "straight",
+      "anchored": false
+    },
+    {
+      "from": "customer-service-portal",
+      "to": "customer-profile",
+      "description": "[God-view] Fetch contact details for god-view aggregation.",
+      "fromPoint": 19,
+      "toPoint": 9,
+      "lineStyle": "curved",
+      "anchored": true,
+      "bendPoints": [
+        3873,
+        -549
+      ]
+    },
+    {
+      "from": "customer-service-portal",
+      "to": "loan-management",
+      "description": "[God-view] Fetch installment plans for god-view aggregation.",
+      "fromPoint": 18,
+      "toPoint": 23,
+      "lineStyle": "curved",
+      "anchored": true,
+      "bendPoints": [
+        3617,
+        -328
+      ]
+    },
+    {
+      "from": "customer-service-portal",
+      "to": "ledger-engine",
+      "description": "[God-view] Fetch exact financial balances for god-view aggregation.",
+      "fromPoint": 17,
+      "toPoint": 1,
+      "lineStyle": "curved",
+      "anchored": true
+    },
+    {
+      "from": "customer-service-portal",
+      "to": "dispute-refund-management",
+      "description": "Explicit permissions to trigger actions inside the Dispute & Refund domain (e.g., waiving a late fee or freezing an account due to suspected identity theft).",
+      "fromPoint": 20,
+      "toPoint": 11,
+      "lineStyle": "curved",
+      "anchored": true,
+      "bendPoints": [
+        4082,
+        -98
+      ]
+    }
+  ]
+}

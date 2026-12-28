@@ -1,0 +1,2766 @@
+/* Header / main / footer, with two collapsible panels flanking the stage.
+   Everything but the stage sits on --chrome, a shade darker than the paper.
+   Sizes, spacing, radii and weights all come from the design tokens.
+
+   One breakpoint, at the foot of this file: a phone held upright. The stylesheet
+   is the only place it is written down, and hands the answer to the script in
+   --phone, so that "is this the phone layout" is asked of the layout itself
+   rather than of a media query copied into main.js. */
+
+:root { --phone: 0; }
+
+body {
+  display: grid;
+  /* One column, capped at the screen. Without the minmax the column is sized by
+     the widest thing in the page — the header's row of chips — so on any screen
+     narrower than that the rows all grow past the viewport and carry the details
+     panel off the right-hand edge, where nothing scrolls to reach it. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-075);
+  padding: var(--space-050) var(--space-100);
+  border-bottom: 1px solid var(--line);
+  background: var(--chrome);
+}
+
+.footer {
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-200);
+  line-height: var(--lh-m);
+  color: var(--ink-soft);
+}
+
+.footer__right {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+}
+
+.footer__status { font-variant-numeric: tabular-nums; }
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-025);
+}
+
+/* Unsaved work is the one thing in this header worth interrupting for. */
+.header .save-now[data-dirty="true"] {
+  background: var(--r-orange-400);
+  color: var(--ink-invert);
+}
+
+/* Versions says which one is open, so an owner always knows what Save writes
+   over. The name is cut short rather than let it push the chips about. */
+.version-chip { gap: var(--gap-2); }
+
+.version-chip__label {
+  color: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.version-chip__name {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A small solid tag: Published, and the version open in this tab. */
+.badge {
+  display: inline-block;
+  padding: 1px var(--gap-2);
+  border-radius: var(--radius-s);
+  background: var(--r-brand-400);
+  color: var(--ink-invert);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge--quiet {
+  background: var(--chrome);
+  color: var(--ink-soft);
+}
+
+/* Who is looking: initials in a circle, or a silhouette with nobody to name. */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--chip-h) + 4px);
+  height: calc(var(--chip-h) + 4px);
+  margin-left: var(--space-025);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--r-brand-400);
+  color: var(--ink-invert);
+  font: inherit;
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button.avatar:hover,
+button.avatar:focus-visible { border-color: var(--ink-soft); }
+
+.avatar__silhouette {
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.avatar[data-named="true"] .avatar__silhouette,
+.avatar:not([data-named="true"]) .avatar__initials { display: none; }
+
+/* Signed in through the bypass: say so where it cannot be missed. */
+.avatar[data-method="bypass"] { background: var(--r-orange-400); }
+
+.avatar--large {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  font-size: var(--fs-400);
+  cursor: default;
+}
+
+.header__brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-3);
+  min-width: 0;
+}
+
+.header__logo {
+  font-size: var(--icon-m);
+  line-height: 1;
+}
+
+.header__logo img {
+  display: block;
+  height: var(--icon-m);
+  width: auto;
+}
+
+/* The one heading on the page, so the one place the heading face is used. */
+.header__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-500);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-s);
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The two panels are the same width. */
+.main {
+  display: grid;
+  grid-template-columns: var(--menu-w, var(--panel-w)) 1fr var(--details-w, var(--panel-w));
+  min-height: 0;
+}
+
+/* Collapsed leaves a rail behind, so the toggle stays reachable. */
+.main[data-menu="collapsed"] { --menu-w: var(--rail-w); }
+.main[data-details="collapsed"] { --details-w: var(--rail-w); }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--chrome);
+}
+
+.panel--menu { border-right: 1px solid var(--line); }
+.panel--details { border-left: 1px solid var(--line); }
+
+/* A row of actions at the foot of a panel: what you do to what is above it. */
+.panel__actions {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: var(--gap-1);
+  margin-top: auto;
+  padding: var(--space-050);
+  border-top: 1px solid var(--line);
+}
+
+/* The menu's buttons keep their words and icon to the right, the other way
+   round from the details panel: label first, icon last. */
+.panel--menu .btn--wide { justify-content: flex-end; }
+.panel--menu .btn--wide .icon { order: 1; }
+
+/* Shut, both panels keep their actions and lose everything else — the tree and
+   the fields are what you folded the panel away to be rid of; adding a shape
+   and deleting one are what you still reach for. */
+.main[data-menu="collapsed"] .panel--menu > .panel__head,
+.main[data-menu="collapsed"] .panel--menu > .tree,
+.main[data-details="collapsed"] .panel--details > .details { display: none; }
+
+/* In the rail there is room for the icon and nothing else. */
+.main[data-menu="collapsed"] .panel--menu .panel__actions,
+.main[data-details="collapsed"] .panel--details .panel__actions {
+  align-items: center;
+  padding: var(--gap-2) 0;
+}
+
+.main[data-menu="collapsed"] .panel--menu .btn__label,
+.main[data-details="collapsed"] .panel--details .btn__label { display: none; }
+
+.main[data-menu="collapsed"] .panel--menu .btn--wide,
+.main[data-details="collapsed"] .panel--details .btn--wide {
+  width: var(--chip-h);
+  justify-content: center;
+  padding: 0;
+}
+
+/* The title, then the controls that act on the whole of the body at the far
+   end. No divider under it: the tree reads straight on from its heading. */
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  padding: var(--space-050) var(--space-050) var(--space-025);
+}
+
+/* The chips overhang the row, so the title alone sets its height and the tree
+   starts as close under it as a section's rows start under a tree caption. */
+.panel__head .btn {
+  margin-block: calc((var(--fs-200) * var(--lh-m) - var(--chip-h)) / 2);
+}
+
+.panel__head + .tree { padding-top: 0; }
+
+.panel__title {
+  font-size: var(--fs-200);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.panel__buttons {
+  display: flex;
+  flex: none;
+  gap: var(--gap-1);
+}
+
+/* The foot is the last thing in a panel, and the Collapse toggle in it is found
+   in one place whatever the panel is showing: it holds itself to the bottom.
+   It used to lean on what was over it to be held there, and the hierarchy
+   panel has only its tree over the foot — folded, the tree is gone, and the
+   toggle rose to the top of the rail, away from where it had just been
+   pressed. */
+.panel__foot {
+  display: flex;
+  margin-top: auto;
+  padding: var(--space-050);
+  border-top: 1px solid var(--line);
+}
+
+/* Under a strip of actions the strip takes the slack instead. Two auto margins
+   would split it between them, and float the actions mid-rail once the body is
+   folded away. A strip that is hidden, as View mode hides it, takes none. */
+.panel__actions:not([hidden]) + .panel__foot { margin-top: 0; }
+
+.main[data-menu="collapsed"] .panel--menu .panel__foot,
+.main[data-details="collapsed"] .panel--details .panel__foot {
+  justify-content: center;
+  padding: var(--gap-2) 0;
+  border-top: none;
+}
+
+/* The details panel's handle on a phone, and nothing anywhere else: a column
+   beside the map needs no handle, it has the whole panel to look at. */
+.details-bar { display: none; }
+
+/* --- buttons ------------------------------------------------------------- */
+
+.btn {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  border-radius: var(--radius-s);
+  padding: var(--space-025) var(--space-050);
+  font-size: var(--fs-200);
+  line-height: var(--lh-s);
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--chrome-hover); }
+.btn[aria-pressed="false"] { color: var(--ink-soft); }
+
+/* View mode: the action still shows, so the panel reads the same, but it is
+   inert and dimmed until Edit is on. pointer-events keeps :hover from firing
+   at all, rather than fighting it with another background. */
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Every sidebar control — actions and collapse alike — is one of these. */
+.btn--chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--chip-h);
+  min-width: var(--chip-h);
+  padding: 0 var(--space-050);
+  border-radius: var(--chip-radius);
+  background: var(--paper);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.btn--danger:hover { background: var(--danger); }
+
+/* A chip holding an icon instead of a word: square, and the same square as the
+   collapse toggle, so they read as one set where they meet in the rail. Not to
+   be confused with .btn--icon, which is the larger control the stage uses. */
+.btn--chip-icon {
+  width: var(--chip-h);
+  padding: 0;
+}
+
+/* The same button opened out: the icon keeps its place and the label follows. */
+.btn--wide {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--gap-2);
+  padding: 0 var(--space-050);
+}
+
+.btn--wide .icon { flex: none; }
+.btn__label { white-space: nowrap; }
+
+.btn--collapse .icon,
+.btn--chip-icon .icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The details icon mirrors the menu one, and each flips to point the way the
+   panel would move if pressed. */
+.panel--details .btn--collapse .icon,
+.panel--menu .btn--collapse[aria-pressed="false"] .icon { transform: scaleX(-1); }
+.panel--details .btn--collapse[aria-pressed="false"] .icon { transform: none; }
+
+.btn--icon {
+  width: var(--icon-l);
+  height: var(--icon-l);
+  padding: 0;
+  border-radius: var(--radius-s);
+  font-size: var(--fs-400);
+  line-height: 1;
+  background: var(--paper);
+}
+
+/* In the chrome a button is the surface it sits on until it is pointed at: no
+   fill of its own, and a border only under the pointer or keyboard focus. */
+.header .btn,
+.panel .btn {
+  border-color: transparent;
+  background: transparent;
+}
+
+.header .btn:hover,
+.header .btn:focus-visible,
+.panel .btn:hover,
+.panel .btn:focus-visible { border-color: var(--line-strong); }
+
+/* Deleting still warns before the click lands. */
+.panel .btn--danger:hover { background: var(--danger); }
+
+/* --- hierarchy tree ------------------------------------------------------ */
+
+.tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--gap-1) 0;
+}
+
+.tree__group + .tree__group { margin-top: var(--gap-1); }
+
+/* The sections after the domains — unassigned capabilities, connectors —
+   are the only rows straight under the tree, and stand apart from what is above. */
+.tree > * + .tree__row { margin-top: var(--gap-3); }
+
+.tree__row { display: flex; align-items: center; }
+
+/* Caret column, kept even when a domain has nothing to fold, so labels line up.
+   Wide enough to aim at: the glyph is small by nature, and the column around it
+   is what the pointer actually hits. */
+.tree__toggle {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.tree__toggle[aria-expanded="false"] { transform: rotate(-90deg); }
+.tree__toggle:disabled { visibility: hidden; }
+
+.tree__item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  flex: 1;
+  min-width: 0;
+  padding: 2px var(--space-075) 2px var(--space-050);
+  border: none;
+  background: transparent;
+  font-size: var(--fs-200);
+  line-height: var(--lh-s);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tree__item:hover { background: var(--chrome-hover); }
+.tree__item[aria-selected="true"] {
+  background: var(--selected-row);
+  font-weight: var(--fw-semibold);
+}
+.tree__item--depth-1 { padding-left: 22px; }
+.tree__item--depth-2 { padding-left: 40px; }
+.tree__item--depth-3 { padding-left: 58px; }
+
+/* A line's row. Smaller than the shapes, and a short step inside the element
+   it belongs to rather than a full level out — it is already under the thing
+   it starts from, so the indent has only to say "this hangs off that". */
+.tree__item--line { font-size: 12px; }
+.tree__item--line.tree__item--depth-1 { padding-left: 16px; }
+.tree__item--line.tree__item--depth-2 { padding-left: 30px; }
+.tree__item--line.tree__item--depth-3 { padding-left: 48px; }
+
+/* "to", not part of the name beside it. */
+.tree__lead {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+/* The icon carries the shape's own colour, and its silhouette says which kind. */
+.tree__swatch {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--swatch-edge);
+}
+
+.tree__swatch--domain { border-radius: 58% 42% 46% 54% / 50% 56% 44% 50%; }
+.tree__swatch--capability { height: 8px; border-radius: 50%; }
+
+/* A feature, as the map draws it: a small bubble in its capability's colour.
+   The margin keeps its name in line with the names of the rows round it. */
+.tree__swatch--feature {
+  width: 7px;
+  height: 5px;
+  margin: 0 2px;
+  border-radius: 50%;
+}
+
+/* The two Presentation-layer shapes, as the map draws them: a rounded box and
+   a ring. */
+.tree__swatch--touchpoint { height: 8px; border-radius: 3px; }
+
+.tree__swatch--actor {
+  border-radius: 50%;
+  opacity: 0.75;
+}
+
+/* An area, as the map draws it: a border in its colour round open ground. */
+.tree__swatch--area {
+  height: 9px;
+  border-width: 2px;
+  border-radius: 4px;
+  background: transparent;
+}
+
+/* Pick a Type, add one, or take one off the list — in that order, because
+   picking is what happens most. */
+.type-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-1);
+}
+
+.type-pick__choice { flex: 1; min-width: 7rem; }
+
+.type-pick__remove {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+}
+
+.type-pick__new { flex-basis: 100%; }
+
+.tree__swatch--connector {
+  height: 0;
+  border: none;
+  border-top: 3px solid var(--connector-public);
+  border-radius: 2px;
+}
+
+.tree__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tree__caption {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-050) var(--space-075) var(--space-025) var(--space-050);
+  overflow: hidden;
+  font-size: var(--fs-200);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+/* --- details ------------------------------------------------------------- */
+
+.details {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-050);
+  font-size: var(--fs-200);
+}
+
+/* A panel is read down, so what it costs to read is mostly the space between
+   its rows. Every step here is one notch tighter than it reads naturally,
+   which is about a third more of a long map on screen at once. */
+.field { margin-bottom: var(--gap-2); }
+
+.field__label {
+  display: block;
+  margin-bottom: var(--space-025);
+  font-size: var(--fs-200);
+  color: var(--ink-soft);
+}
+
+/* Every control in the panel is the same size — the title is not special. */
+.field__input,
+.field__select {
+  width: 100%;
+  padding: var(--space-025) var(--space-050);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  font-size: var(--fs-200);
+  line-height: var(--lh-m);
+}
+
+/* Edit mode: what is actually being typed reads in full black, a stronger cue
+   than the enabled border alone that this value is live. */
+.details .field__input:not(:disabled, .field__input--quiet) { color: var(--ink-strong); }
+
+/* View mode: the text fields stay live — a caret goes in them, words are
+   selected, copied and scrolled — but nothing typed is kept, so they hold the
+   quieter grey of something being read rather than written, and the panel still
+   says at a glance which mode it is in. */
+.details .field__input--quiet {
+  color: var(--ink-soft);
+  border-color: var(--line);
+  background: transparent;
+}
+
+/* A short choice sits beside its label: one row, not two. The controls share a
+   width, so they line up down the section. */
+.field--inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+}
+
+.field--inline .field__label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.field--inline .field__select { flex: 0 0 55%; width: auto; }
+
+/* A choice of two or three words: a row of chips sharing the room a list would
+   have had, so it lines up with the lists round it. Both words are in sight
+   and either is one press. The one in force is filled in with the selection,
+   for the reason the palette's sizes are: among identical chips a border alone
+   does not say which you are on. */
+.toggle {
+  display: flex;
+  gap: var(--gap-1);
+}
+
+.field--inline .toggle { flex: 0 0 55%; }
+
+.toggle__chip { flex: 1 1 0; }
+
+/* Unpressed it is still a thing to press, so it keeps its ink. */
+.toggle__chip[aria-pressed="false"] { color: var(--ink); }
+
+.toggle__chip[aria-pressed="true"],
+.toggle__chip[aria-pressed="true"]:hover {
+  background: var(--selection);
+  border-color: var(--selection);
+  color: var(--selection-ink);
+  font-weight: var(--fw-semibold);
+}
+
+.field__check {
+  margin: 0;
+  accent-color: var(--selection);
+  cursor: pointer;
+}
+
+/* A value to read, not edit: the controls' own ink, without their box. */
+.field__value {
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* The icon row: what is on the shape now, what else there is, and a way to add
+   to the folder the list comes from. */
+.icon-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+}
+
+.icon-picker .field__select { min-width: 0; }
+.icon-picker .btn { flex: none; }
+
+.icon-picker__preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--chip-h);
+  height: var(--chip-h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+
+.icon-picker__preview img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Typed, but not a colour yet — say so without throwing the value away. */
+/* A line under a box that says something about what is in it: the address of
+   the person an Owner box names, or that they have left the list. */
+.field__hint {
+  margin: var(--gap-1) 0 0;
+  font-size: var(--fs-200);
+  line-height: var(--lh-m);
+  color: var(--ink-soft);
+}
+
+.field__input--bad {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+
+/* Sized in details.js to whatever it holds, up to eight lines: a handle of its
+   own would only be undone by the next keystroke. */
+.field__input--area {
+  resize: none;
+  min-height: 44px;
+  line-height: 1.35;
+}
+
+.section + .section { margin-top: var(--gap-3); }
+
+/* An accordion: the heading is the control that opens its own panel. */
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--gap-1) 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  /* A step down from the panel's own type, and the tracking eased: at 13px
+     with 0.1em between the letters, INTERNAL DOMAIN CONNECTOR is wider than
+     the panel and heads its section on two lines. */
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.section__title::before {
+  content: "▾";
+  font-size: 11px;
+  line-height: 1;
+}
+
+.section__title[aria-expanded="false"]::before { content: "▸"; }
+.section__title:hover { color: var(--ink); }
+
+/* Browsing, the one section left does not fold, so it carries no caret to
+   fold it with and does not answer the pointer as though it might. */
+.section__title--static {
+  cursor: default;
+  padding-left: 0;
+}
+
+.section__title--static::before { content: none; }
+.section__title--static:hover { color: var(--ink-soft); }
+
+.section__body { padding-top: var(--gap-2); }
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+}
+
+.slider__input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--selection);
+}
+
+.slider__value {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--gap-2);
+}
+
+.swatch {
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.swatch[aria-pressed="true"] { outline: 2px solid var(--selection); outline-offset: 1px; }
+
+/* View mode: every field still shows what the selection holds, just not
+   open to changing it. */
+.field__input:disabled,
+.field__select:disabled,
+.field__check:disabled,
+.slider__input:disabled,
+.swatch:disabled {
+  opacity: 0.55;
+  cursor: default;
+  pointer-events: none;
+}
+
+.details__empty { color: var(--ink-soft); }
+.section + .details__empty { margin-top: var(--gap-3); }
+
+/* What an area holds: names to press, wrapping as they come, each cut short
+   rather than let one long title widen the panel. */
+.details__members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-1);
+}
+
+.details__member {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  border-color: var(--line);
+  background: var(--chrome);
+  line-height: calc(var(--chip-h) - 2px);
+  text-overflow: ellipsis;
+}
+
+/* A chip with a way off it: a team on a shape, a shape a team is on. The name
+   is the chip, pressed to go and look; the × after it takes it away, and is
+   quiet until pointed at, as the one on a group's member is. */
+.details__pick {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.details__out,
+.roster__out {
+  padding: 0 var(--gap-1);
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.details__out:hover,
+.details__out:focus-visible { color: var(--error-ink); }
+
+/* A team a shape has through what holds it: its domain's, its area's. Said
+   more quietly than the ones put on the shape itself, and with no way off —
+   it is not this shape's to take off. */
+.details__pick--through .details__member {
+  border-style: dashed;
+  color: var(--ink-soft);
+}
+
+.details__meta {
+  margin-top: var(--gap-4);
+  padding-top: var(--gap-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+/* --- the assistant ---------------------------------------------------------- */
+
+/* It takes the details column rather than a column of its own: a fourth column
+   would come out of the stage on a laptop, and a dialog would cover the map its
+   cards point at. The column is switched here, off one attribute, so the script
+   sets a word and the stylesheet decides what that hides. */
+.main:not([data-column="assistant"]) .panel--details > .assistant,
+.main[data-column="assistant"] .panel--details > .details,
+.main[data-details="collapsed"] .panel--details > .assistant { display: none; }
+
+/* The actions under the panel are what you do to the selection's fields, so
+   they go with the fields — but folded to a rail they are all that is left of
+   the panel, whichever column it was showing. */
+.main[data-column="assistant"]:not([data-details="collapsed"]) .panel--details > .panel__actions { display: none; }
+
+/* A prompt, a pasted reply and a card's reasoning are sentences, not field
+   values, and the panel's own width sets them five words to the line. */
+.main[data-column="assistant"] { --details-w: var(--assistant-w); }
+.main[data-column="assistant"][data-details="collapsed"] { --details-w: var(--rail-w); }
+
+/* With the actions gone nothing else holds the foot down. */
+.main[data-column="assistant"]:not([data-details="collapsed"]) .panel--details > .panel__foot { margin-top: auto; }
+
+/* The header's chips are actions, and this one is a switch: unpressed it is
+   still a thing to press, so it keeps its ink, and pressed it holds the row
+   colour the tree gives what is selected. */
+.header .btn[aria-pressed="false"] { color: var(--ink); }
+.header .btn[aria-pressed="true"] { background: var(--selected-row); }
+
+.assistant {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-050);
+  font-size: var(--fs-200);
+}
+
+/* Says once what this column cannot do yet, so nobody waits for an answer that
+   is not coming. Paper on chrome, as a field is: it is read, not pressed. */
+.callout {
+  margin-bottom: var(--gap-2);
+  padding: var(--space-050);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--r-brand-400);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+
+.callout__title {
+  margin: 0 0 var(--space-025);
+  font-weight: var(--fw-semibold);
+}
+
+.callout__text {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+/* In the chrome a button is borderless until it is pointed at, which suits a
+   strip of actions under a panel. Here the buttons sit among fields and
+   paragraphs, where a word with no edge does not read as a button at all. */
+.assistant .btn--chip {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+.assistant .btn--chip:hover { background: var(--chrome-hover); }
+
+.assistant__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-1);
+  margin-bottom: var(--gap-2);
+}
+
+.assistant__hint {
+  margin: 0 0 var(--gap-2);
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.assistant__hint:empty { display: none; }
+.assistant__hint[data-error="true"] { color: var(--error-ink); }
+
+.assistant__summary {
+  margin: 0 0 var(--gap-2);
+  line-height: 1.4;
+}
+
+/* One row of chips to a group, wrapping, under a caption small enough to be a
+   label rather than a heading: the section already has one. */
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-1);
+  margin-bottom: var(--gap-2);
+}
+
+/* Each chip takes its share of what its row has left, so every row runs the
+   width of the column: left to their own widths the rows end raggedly, and a
+   third of the panel is white space shaped like a staircase. */
+.skills .skill { flex: 1 1 auto; }
+
+.skills__group {
+  flex: 0 0 100%;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Filled, as the palette's size in force is: among a dozen identical chips a
+   border alone does not say which one you are on. */
+.assistant .skill[aria-pressed="true"] {
+  background: var(--selection);
+  border-color: var(--selection);
+  color: var(--selection-ink);
+  font-weight: var(--fw-semibold);
+}
+
+.assistant .skill[aria-pressed="false"] { color: var(--ink); }
+
+/* The way back to copying prompts out by hand, for an owner with a model
+   connected. A link rather than a chip: it changes how the column works, which
+   is not something to press by accident between two messages. */
+.assistant__link {
+  display: block;
+  margin: 0 0 var(--gap-2);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.assistant__link:hover { color: var(--ink); }
+
+/* The exchange in hand: what was just asked, and what came back. One box, since
+   there is only ever one — the next Send replaces it — on paper like a field,
+   because it is read rather than pressed. */
+.exchange {
+  margin-bottom: var(--gap-2);
+  padding: var(--space-050);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+
+.exchange__asked {
+  margin: 0 0 var(--space-025);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* A reply keeps the model's own line breaks: a traced flow is a numbered walk. */
+.exchange__answer {
+  margin: 0;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Seconds that tick must not jitter, and a wait is not yet an answer. */
+.exchange[data-state="waiting"] .exchange__answer {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.exchange[data-state="failed"] { border-color: var(--error); }
+.exchange[data-state="failed"] .exchange__answer { color: var(--error-ink); }
+
+/* What the model remembers and the page does not show. Small and soft: it is a
+   fact to be aware of, not a thing to read each time. */
+.assistant__memory {
+  margin: 0 0 var(--gap-2);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.assistant__memory .assistant__link {
+  display: inline;
+  margin: 0;
+}
+
+/* A suggestion: what it is, why, what applying it does, and the shapes it
+   names. The edge says what kind of card it is before a word of it is read. */
+.card {
+  margin-bottom: var(--gap-2);
+  padding: var(--space-050);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--r-brand-400);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+
+.card[data-state="note"] { border-left-color: var(--line-quiet); }
+.card[data-state="refused"] { border-left-color: var(--error); }
+
+.card__title {
+  margin: 0 0 var(--space-025);
+  font-size: var(--fs-200);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+
+.card__why,
+.card__source,
+.card__problem {
+  margin: 0 0 var(--gap-2);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.card__why { color: var(--ink-soft); }
+
+.card__ops {
+  margin: 0 0 var(--gap-2);
+  padding: 0;
+  list-style: none;
+}
+
+.card__ops li + li { margin-top: var(--space-025); }
+
+.card__says { display: block; }
+
+/* The words a card would write onto the map, set off as the quotation they are. */
+.card__text {
+  display: block;
+  margin-top: 2px;
+  padding-left: var(--space-050);
+  border-left: 2px solid var(--line);
+  color: var(--ink-soft);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.card__source {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.card__problem { color: var(--error-ink); }
+
+.card__about,
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-1);
+}
+
+.card__about { margin-bottom: var(--gap-2); }
+
+/* A name to press, not an action to take: quieter than Apply beside it, and
+   cut short rather than let one long title widen the card. */
+.assistant .card__shape {
+  max-width: 100%;
+  overflow: hidden;
+  border-color: var(--line);
+  background: var(--chrome);
+  text-overflow: ellipsis;
+  display: inline-block;
+  line-height: calc(var(--chip-h) - 2px);
+}
+
+.card__actions { justify-content: flex-end; }
+
+/* --- the kebab menu -------------------------------------------------------- */
+
+/* Hangs off the kebab on the selected domain; the diagram positions it. */
+.kebab-menu {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: var(--gap-1);
+  padding: var(--gap-1);
+  transform: translateX(-50%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(40 40 40 / calc(12% * var(--shadow-weight)));
+}
+
+/* --- the slideshow ---------------------------------------------------------- */
+
+/* The map as a deck, over the whole page: a bar, and under it the slides in a
+   column and the one in hand. A native <dialog>, so the page behind is inert —
+   but its own frame rather than `.dialog`'s, since it is not a box floating
+   over the map: it is the window, for as long as it is open. */
+.slideshow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--chrome);
+  color: var(--ink);
+  font-size: var(--fs-200);
+}
+
+.slideshow[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* It takes the focus so that keys reach it, and is the whole window: a ring
+   round the window says nothing about where the focus is. */
+.slideshow:focus { outline: none; }
+
+.slideshow__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-4);
+  padding: var(--space-050) var(--space-075);
+  border-bottom: 1px solid var(--line);
+  background: var(--chrome);
+}
+
+/* Edit or Present: the two views, the width of their words. */
+.slideshow__views .toggle__chip { flex: 0 0 auto; min-width: 5rem; }
+
+/* Where in the deck, between the two ways through it; pushed to the far end
+   with Close, so the views sit by the title they are views of. */
+.slideshow__steps {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  margin-left: auto;
+}
+
+.slideshow__at {
+  min-width: 4.5rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.slideshow__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* The deck: a row a slide, in the order the map is read — an area, the
+   domains in it, and each domain's capabilities, every row set in by how deep
+   its shape sits. An area and a domain are in semibold; the one in hand takes
+   the selected row's fill, as the tree's does. */
+.slideshow__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--gap-2);
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.slideshow__row {
+  --depth: 0;
+  flex: none;
+  padding: var(--space-025) var(--gap-2);
+  padding-left: calc(var(--gap-2) + var(--depth) * var(--space-075));
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.slideshow__row--area,
+.slideshow__row--domain { font-weight: var(--fw-semibold); }
+.slideshow__row--area:not(:first-child) { margin-top: var(--gap-3); }
+.slideshow__row--domain:not(:first-child) { margin-top: var(--gap-2); }
+.slideshow__row:hover { background: var(--paper); }
+.slideshow__row[aria-current="true"] { background: var(--selected-row); }
+
+/* The room the slide has. It is a container, so the slide can be sized by the
+   room's width and its height at once: the largest 16:9 card that fits. */
+.slideshow__stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+/* A postcard: where the shape sits across the top, and under that the shape
+   at the left and its words at the right, on paper. Its type is set in shares
+   of its own width, so a slide reads the same in the deck's corner of the
+   window and across the whole of a projector. */
+.slide {
+  --slide-pad: 3.2cqi;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 3cqi;
+  width: min(100cqw - 48px, (100cqh - 48px) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  box-shadow: 0 8px 28px rgb(0 0 0 / calc(14% * var(--shadow-weight)));
+  container-type: inline-size;
+}
+
+/* The path: /area/domain/capability, across the top of the card. Quiet, on
+   one line, and cut at its end where it runs out — it says what the slide is
+   a part of, and the slide's own name is said again, large, in its words. */
+.slide__path {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--slide-pad) * 0.7) var(--slide-pad) 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: max(11px, 1.35cqi);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slide__slash { margin: 0 0.35em; opacity: 0.6; }
+.slide__slash:first-child { margin-left: 0; }
+.slide__step--here { color: var(--ink); font-weight: var(--fw-semibold); }
+
+/* The picture has the whole of its half, to the card's own edge on two sides:
+   a shape drawn small in a frame of paper is a diagram of the shape, and this
+   is meant to be the shape. Nothing in it takes the pointer. */
+.slide__picture {
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--slide-pad) * 0.5) 0 var(--slide-pad) var(--slide-pad);
+}
+
+.slide__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A picture uploaded for the slide: the whole of it, as large as its half of
+   the card allows, and never cropped — it is the owner's, and what it shows at
+   its edges is theirs to decide. */
+.slide__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.slide__words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqi;
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--slide-pad) * 0.5) var(--slide-pad) var(--slide-pad) 0;
+  overflow-y: auto;
+}
+
+/* Read, the words stand level with the middle of the picture beside them,
+   rather than hanging from the top of the card with the foot of it empty. By
+   margins and not by centring the column, so that words too many for the card
+   still start at its top and scroll. Worked on, the fields start at the top,
+   as a form does. */
+.slide__words:not(:has(.slide__fields)) > :first-child { margin-top: auto; }
+.slide__words:not(:has(.slide__fields)) > :last-child { margin-bottom: auto; }
+
+/* What kind of thing it is, and its Type: said small and wide over the name. */
+.slide__kind {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: max(10px, 1.15cqi);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.slide__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: max(18px, 3.5cqi);
+  font-weight: var(--fw-semibold);
+  line-height: 1.12;
+}
+
+.slide__says {
+  margin: 0;
+  font-size: max(12px, 1.65cqi);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+/* The facts: a name for each against what it says, as the role key sets a role
+   against its sentence. What is a list of names is a row of chips, wrapping. */
+.slide__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 1cqi 2cqi;
+  align-items: baseline;
+  margin: 0;
+  font-size: max(11px, 1.3cqi);
+  line-height: 1.4;
+}
+
+.slide__facts dt { color: var(--ink-soft); }
+.slide__facts dd { margin: 0; }
+
+.slide__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5cqi;
+}
+
+.slide__name {
+  padding: 0.1em 0.7em;
+  border-radius: 99px;
+  background: var(--chrome);
+  white-space: nowrap;
+}
+
+/* Worked on, the words are the details panel's fields, at the panel's own
+   size: a field set in shares of the slide would be too small to type into in
+   the deck and too large on a wide screen. */
+.slide__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  font-size: var(--fs-200);
+}
+
+.slide__fields .field { margin: 0; }
+
+/* Under the Picture toggle: the file uploaded for the slide by name, cut where
+   it runs out, and the button that uploads one or puts another in its place. */
+.slide__upload {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  margin-top: var(--gap-1);
+}
+
+.slide__file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Presenting: the slide and nothing else. The deck goes, the card loses its
+   frame and takes the whole of the room, and the room is the card's own paper,
+   so a screen that is not 16:9 shows more paper and not a frame. The bar is
+   still there for a pointer that goes looking for it at the top, and unseen
+   until it does: the keys are the way through a presentation. */
+.slideshow[data-view="present"] { background: var(--paper); }
+.slideshow[data-view="present"] .slideshow__list { display: none; }
+.slideshow[data-view="present"] .slideshow__body { grid-template-columns: minmax(0, 1fr); }
+
+.slideshow[data-view="present"] .slide {
+  width: min(100cqw, 100cqh * 16 / 9);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.slideshow[data-view="present"] .slide__words { overflow: hidden; }
+
+.slideshow[data-view="present"] .slideshow__bar {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+.slideshow[data-view="present"] .slideshow__bar:hover,
+.slideshow[data-view="present"] .slideshow__bar:focus-within { opacity: 1; }
+
+/* A map with nothing to show has one sentence where the slide would be. */
+.slideshow[data-empty="true"] .slide { grid-template-columns: minmax(0, 1fr); }
+.slideshow[data-empty="true"] .slide__picture { display: none; }
+.slideshow[data-empty="true"] .slide__words { padding-left: var(--slide-pad); justify-content: center; }
+
+/* On a phone the deck's list goes — the arrows are the way through — and the
+   postcard stands on end: the picture over the words, as tall as the screen. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .slideshow__body { grid-template-columns: minmax(0, 1fr); }
+  .slideshow__list { display: none; }
+  .slideshow__bar { flex-wrap: wrap; gap: var(--gap-2); }
+
+  .slide,
+  .slideshow[data-view="present"] .slide {
+    --slide-pad: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 40%) minmax(0, 1fr);
+    gap: 0;
+    width: calc(100cqw - 16px);
+    height: calc(100cqh - 16px);
+    aspect-ratio: auto;
+  }
+
+  .slide__path { padding: 12px var(--slide-pad) 0; }
+  .slide__picture { padding: 8px var(--slide-pad) 0; }
+  .slide__words { padding: var(--slide-pad); gap: 12px; }
+  .slide__title { font-size: 22px; }
+  .slide__says { font-size: 14px; }
+  .slide__facts { gap: 6px 12px; font-size: 13px; }
+  .slide__names { gap: 4px; }
+}
+
+/* --- a line's shape, beside the line ---------------------------------------- */
+
+/* Hangs off the handle on the selected line; main.js positions it. The same
+   two fields the panel's Shape section holds, as a column of their own: a
+   label and its control to the row, as they are there. */
+.line-menu {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  width: 200px;
+  padding: var(--gap-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(40 40 40 / calc(12% * var(--shadow-weight)));
+  font-size: var(--fs-200);
+}
+
+/* Its rows are spaced by the column, not by the margin a field keeps under
+   itself in the panel. */
+.line-menu .field { margin: 0; }
+.line-menu .field--inline .toggle { flex: 0 0 68%; }
+
+/* --- the palette editor ---------------------------------------------------- */
+
+/* A modal rather than a popover in the panel: the palette belongs to the map,
+   whatever happens to be selected. A native <dialog>, so the page behind is
+   inert, Esc shuts it and focus goes back to the button that opened it.
+
+   It sits in the bottom right corner, 20px in, over a scrim light enough that
+   the map stays readable: the point of editing a colour is watching the shapes
+   that wear it change. One narrow column, tall rather than wide, so it stands
+   over the details panel and leaves the diagram all but clear. The dialog
+   carries no padding of its own, so a click whose target is the dialog itself
+   can only have landed on the backdrop. */
+.dialog {
+  --dialog-inset: 20px;
+  inset: auto var(--dialog-inset) var(--dialog-inset) auto;
+  width: min(260px, calc(100vw - 2 * var(--dialog-inset)));
+  max-height: calc(100vh - 2 * var(--dialog-inset));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 48px rgb(0 0 0 / calc(24% * var(--shadow-weight)));
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Said with a fallback: a browser from before `::backdrop` inherited from its
+   dialog finds no --scrim there, and would otherwise draw no scrim at all. */
+.dialog::backdrop { background: var(--scrim, rgb(20 20 20 / 8%)); }
+
+/* About is the same modal, pinned instead to the top right corner under the
+   button that opens it, and wider: it holds a few paragraphs of prose rather
+   than a column of controls. */
+.dialog--about {
+  inset: var(--dialog-inset) var(--dialog-inset) auto auto;
+  width: min(420px, calc(100vw - 2 * var(--dialog-inset)));
+}
+
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-100);
+  font-size: var(--fs-200);
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: var(--fs-200);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.dialog__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  padding-top: var(--gap-3);
+  border-top: 1px solid var(--line);
+}
+
+/* A lone button shutting the dialog sits where Done does in the palette editor. */
+.dialog__foot--end { justify-content: flex-end; }
+
+/* The profile popup hangs in the top right corner, under the avatar, like
+   About: narrow, since it holds a name, a role and the way out. */
+.dialog--profile {
+  inset: var(--dialog-inset) var(--dialog-inset) auto auto;
+  width: min(300px, calc(100vw - 2 * var(--dialog-inset)));
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+}
+
+.profile__who { min-width: 0; }
+
+.profile__name,
+.profile__email,
+.profile__role,
+.profile__bypass { margin: 0; }
+
+.profile__name {
+  font-size: var(--fs-300);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.profile__email {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.profile__bypass {
+  padding: var(--gap-1) var(--gap-2);
+  border-radius: var(--radius-s);
+  background: var(--r-orange-400);
+  color: var(--ink-invert);
+}
+
+/* Close keeps the right-hand end whether or not Sign out is there. */
+.dialog--profile .dialog__foot > :last-child { margin-left: auto; }
+
+/* Settings hangs in the same corner, under the gear, and is a little wider:
+   every row says what its button is for. Two columns, the buttons in the
+   first and all one width, so the sentences beside them start on one line and
+   the eye runs down the names. */
+.dialog--settings {
+  inset: var(--dialog-inset) var(--dialog-inset) auto auto;
+  width: min(400px, calc(100vw - 2 * var(--dialog-inset)));
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-2) var(--gap-3);
+}
+
+.settings__label,
+.settings__says { color: var(--ink-soft); }
+
+.settings__says { line-height: var(--lh-m); }
+
+/* A button nobody here may press is not shown, and what it would have done is
+   not said either. */
+.settings__do[hidden] + .settings__says { display: none; }
+
+/* One that is only waiting — Import, outside Edit mode — stays, greyed, with
+   its sentence saying what it waits for. */
+.settings__do:disabled + .settings__says { opacity: 0.6; }
+
+/* Light or dark: three chips sharing the row, as the palette's sizes do. The
+   one in force is filled in with the selection for the same reason theirs is
+   — among identical chips a border alone does not say which you are on. The
+   row stands a little apart from the buttons under it: it is the one thing
+   here that is chosen, not pressed. */
+.settings__choices {
+  display: flex;
+  gap: var(--gap-1);
+  margin-bottom: var(--gap-2);
+}
+
+.settings__label { margin-bottom: var(--gap-2); }
+
+.theme-choice { flex: 1 1 0; }
+
+.theme-choice[aria-pressed="true"] {
+  background: var(--selection);
+  border-color: var(--selection);
+  color: var(--selection-ink);
+}
+
+/* Who a version is shared with: centred over the Versions dialog it was asked
+   from, and narrow — a choice of two, and under one of them two short lists to
+   tick. The lists scroll inside themselves, so the choice and the button stay
+   in sight however many people there are. */
+.dialog--audience {
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100vw - 2 * var(--dialog-inset)));
+  height: fit-content;
+}
+
+.audience__says {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: var(--lh-m);
+}
+
+.audience__pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  min-height: 0;
+}
+
+.audience__pick .versions__heading { margin: var(--gap-1) 0 0; }
+
+.audience__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 10.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+
+/* A row is its whole width to press, not only the box at its head. */
+.audience__row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-1) var(--gap-2);
+  cursor: pointer;
+}
+
+.audience__row + .audience__row { border-top: 1px solid var(--line); }
+.audience__row:hover { background: var(--chrome); }
+
+.audience__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--lh-m);
+}
+
+.audience__name { font-weight: var(--fw-semibold); }
+
+.audience__detail {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.audience__empty {
+  margin: 0;
+  padding: var(--gap-2);
+  color: var(--ink-soft);
+}
+
+.dialog--audience .field--inline .toggle { flex: 0 0 60%; }
+.dialog--audience .dialog__foot { justify-content: flex-end; }
+
+/* The Assistant's model: centred, like the dialogs that are about the whole
+   map, and narrow — it is one switch and one box. What it says about the model
+   is a sentence in the ordinary ink; the key's line is set in figures of one
+   width, so the dots that stand for the key read as a value and not as prose. */
+.dialog--model {
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100vw - 2 * var(--dialog-inset)));
+  height: fit-content;
+}
+
+.model__says,
+.model__key {
+  margin: 0;
+  line-height: var(--lh-m);
+}
+
+.model__key {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+}
+
+/* The new key and its button on one row, the box taking what the button leaves. */
+.model__change {
+  display: flex;
+  gap: var(--gap-2);
+}
+
+.model__change .field__input { flex: 1 1 auto; min-width: 0; }
+
+.dialog--model .field--inline .toggle { flex: 0 0 45%; }
+.dialog--model .dialog__foot > :last-child { margin-left: auto; }
+.dialog--model .dialog__foot { justify-content: flex-start; }
+
+/* Versions is centred, like Getting around, and wide enough for a row to read
+   as one line: the name, when and by whom, and what can be done with it. The
+   width has followed the row out twice — for Rename in 2.1, and for the column
+   saying who saved or shared a version, which put a publisher's Publish and
+   Delete behind a scroll bar at 760px. It has followed it out a third time,
+   for the column saying who a shared version is shared with. A shared row with
+   all five actions, all three tags and a group and a person named is what it
+   is measured against. */
+.dialog--versions {
+  inset: 0;
+  margin: auto;
+  width: min(1100px, calc(100vw - 2 * var(--dialog-inset)));
+}
+
+.versions__note {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.versions__note[data-error="true"] { color: var(--error-ink); }
+
+/* The two lists, My sandbox and Shared, each under a small heading in the
+   dialog title's own style, so the dialog reads as one thing with two parts. */
+.versions__heading {
+  margin: 0 0 var(--gap-2);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.versions__heading + .versions + .versions__heading { margin-top: var(--gap-4); }
+
+/* A list with nothing in it says so where its rows would be. */
+.versions__empty {
+  color: var(--ink-soft);
+  white-space: normal;
+}
+
+/* On a phone the table keeps its columns and scrolls sideways instead. */
+.versions__scroll {
+  min-height: 0;
+  overflow-x: auto;
+}
+
+.versions,
+.roster {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-200);
+  line-height: var(--lh-m);
+}
+
+.versions th,
+.versions td,
+.roster th,
+.roster td {
+  padding: var(--gap-2) var(--gap-3) var(--gap-2) 0;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* The same inset at both ends of every row, open or not. It used to be added
+   to the open row alone, which nudged its name eight pixels along and made the
+   column look like it moved as the selection did. */
+.versions th:first-child,
+.versions td:first-child,
+.roster th:first-child,
+.roster td:first-child { padding-left: var(--gap-2); }
+
+.versions th:last-child,
+.versions td:last-child,
+.roster th:last-child,
+.roster td:last-child { padding-right: var(--gap-2); }
+
+.versions th,
+.roster th {
+  font-weight: var(--fw-semibold);
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.versions td,
+.roster td { border-top: 1px solid var(--line); }
+.versions tbody tr:first-child td,
+.roster tbody tr:first-child td { border-top: none; }
+
+/* The version open in this tab — or, on the roster, you — picked out the way a selected row is. */
+.versions tr[data-open="true"] td,
+.roster tr[data-open="true"] td { background: var(--chrome); }
+
+/* The fixed label width lives on the box inside the cell, not on the cell. A
+   width on a table cell is only a hint — a column never shrinks below what its
+   contents demand, and a name set in one unbroken line demands all of it — so
+   the clipping box is what holds the column to size. Wide enough that a row
+   tagged Published, Open and Yours still shows a word of its name. */
+.versions__name {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 16rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One line, cut where it runs out. The name is the only thing in the row that
+   can be any length, so it is the only thing that gives way — every row is
+   then the same height whatever its versions are called. The whole name is on
+   the pointer. */
+.versions__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Never broken apart, and never pushed onto a line of their own. */
+.versions__tags {
+  display: inline-flex;
+  flex: none;
+  gap: var(--gap-1);
+}
+
+.versions__when { font-variant-numeric: tabular-nums; }
+
+.versions__by {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+.versions__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-1);
+}
+
+/* Who a shared version is shared with: "Everyone", or a name or two and how
+   many more. The names can be any length and the column cannot, so they are
+   cut where it ends; the whole of it is on the pointer. For whoever may change
+   it the words are a chip, and the chip is what opens the choosing. */
+.versions__with {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.versions__audience {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  line-height: calc(var(--chip-h) - 2px);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* Shrink-to-fit, and never wrapped: what can be done with a version is the one
+   thing in the row that holds its shape whatever else is in it. */
+.versions th:last-child,
+.versions td:last-child,
+.roster th:last-child,
+.roster td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* Users & access is the Versions dialog's twin: centred, and the same table,
+   a row a person. The roster shares the table's rules above by name rather
+   than by class, so a row of people is never called a version. It is wider
+   than Versions now: at 760px a row with a long address in it, a role to
+   choose and a button to press ran past the edge, and the list was read by
+   scrolling it sideways. */
+.dialog--people {
+  inset: 0;
+  margin: auto;
+  width: min(1000px, calc(100vw - 2 * var(--dialog-inset)));
+}
+
+/* The one column that can be any length gives way before the table does: a
+   name or an address too long for its share of the row wraps inside it, where
+   it used to hold the whole row on one line and push the buttons out of sight. */
+.roster td:first-child { white-space: normal; }
+
+/* People or Groups: the dialog's two views, on a toggle under its title. The
+   chips keep to their words rather than share the dialog's width, so the
+   toggle reads as a choice of two and not as a bar across the top. */
+.roster__views { align-self: flex-start; }
+.roster__views .toggle__chip { flex: 0 0 auto; min-width: 5.5rem; }
+
+/* A view is everything under the toggle but the key: a column of its own,
+   spaced as the dialog spaces its own, and able to shrink so that the list
+   inside it is what scrolls. */
+.roster__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+  min-height: 0;
+}
+
+.roster__says {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: var(--lh-m);
+}
+
+/* Who is in a group: a chip a member, wrapping onto as many lines as there are
+   members, with the list that adds one after the last. */
+.roster td.roster__in { white-space: normal; }
+
+.roster__members {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-1);
+}
+
+.roster__member {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--chip-h);
+  padding: 0 var(--gap-2);
+  border: 1px solid var(--line);
+  border-radius: var(--chip-radius);
+  background: var(--chrome);
+  white-space: nowrap;
+}
+
+/* The way out of a group, on the member's own chip: quiet until it is
+   pointed at, since a row of people should read as people. Drawn as the × on a
+   team's chip in the details panel is, which is where its rules are. */
+.roster__out { margin-right: calc(-1 * var(--gap-1)); }
+
+.roster__out:hover,
+.roster__out:focus-visible { color: var(--error-ink); }
+
+.roster__join {
+  width: auto;
+  min-height: var(--chip-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Roles: who leads every area, domain and capability, as a grid — a row a
+   shape and a column a role, one discipline at a time. Centred and as wide as
+   Versions, since a row holds the shape and three or four columns of names.
+   The grid is the one thing in it that scrolls, down and — on a narrow screen,
+   where its columns are the point and cannot become cards — sideways, with
+   the roles' names and the shapes' names held in view as it does. */
+.dialog--roles {
+  inset: 0;
+  margin: auto;
+  width: min(1100px, calc(100vw - 2 * var(--dialog-inset)));
+  height: calc(100vh - 2 * var(--dialog-inset));
+}
+
+.roles-grid__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.roles-grid__bar .roster__views { align-self: auto; }
+.roles-grid__bar .field__input { flex: 1 1 14rem; }
+
+.roles-grid__scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+
+.roles-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-200);
+  line-height: var(--lh-m);
+}
+
+.roles-grid th,
+.roles-grid td {
+  padding: var(--gap-1) var(--gap-2);
+  text-align: left;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.roles-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: var(--gap-2);
+  padding-bottom: var(--gap-2);
+  border-top: none;
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.roles-grid tbody tr:first-child > * { border-top: none; }
+
+/* The shape's name, indented by how deep it sits — an area at the margin, its
+   domains a step in, their capabilities a step further — and held at the left
+   while the roles scroll past it. */
+.roles-grid th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 14rem;
+  border-right: 1px solid var(--line);
+}
+
+.roles-grid thead th:first-child { z-index: 3; }
+
+.roles-grid th.roles-grid__shape {
+  padding-left: calc(var(--gap-2) + var(--depth, 0) * 1.25rem);
+  font-weight: var(--fw-regular);
+  color: var(--ink);
+}
+
+.roles-grid__name { display: block; }
+
+.roles-grid__kind {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* An area or a domain heads what is under it, so it reads a little stronger
+   and its row wears the chrome: a long grid is read in its sections. */
+.roles-grid tr[data-kind="area"] > *,
+.roles-grid tr[data-kind="domain"] > * { background: var(--chrome); }
+
+.roles-grid tr[data-kind="area"] .roles-grid__name,
+.roles-grid tr[data-kind="domain"] .roles-grid__name { font-weight: var(--fw-semibold); }
+
+.roles-grid td { min-width: 10rem; }
+
+/* The box a name is typed into: the height of the chips beside it, and only
+   as wide as a name needs, so a cell full of people still reads as people.
+   It has no rim until its row is pointed at or it has the focus — a box in
+   every cell of every row would read as a form to fill in, not as who leads
+   what. */
+.roles-grid__add {
+  width: 8rem;
+  min-height: var(--chip-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.roles-grid tbody .roles-grid__add:not(:focus) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.roles-grid tbody tr:hover .roles-grid__add:not(:focus) { border-color: var(--line); }
+
+.roles-grid__new .roles-grid__add { width: 9rem; }
+
+/* Finding someone: the look-up takes the room, and the two filters keep the
+   width of what they say. On a phone they wrap under it. */
+.roster__find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+}
+
+.roster__find .field__input { flex: 1 1 14rem; }
+.roster__find .field__select { flex: 0 1 auto; width: auto; }
+
+/* How many there are and which are on show, at the left; the way to the next
+   page at the right, where the actions of the rows above it are. */
+.roster__pages {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-2);
+  min-height: var(--chip-h);
+}
+
+.roster__count {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.roster__pages .roster__count { margin-right: auto; }
+
+/* The clear-out: a sentence that is also a form — remove everyone not signed
+   in, for how long, how many that is, and the button. The count sits before
+   the button so it is read on the way to pressing it. */
+.roster__sweep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.roster__sweep .field__label { margin: 0; }
+.roster__sweep .field__select,
+.roster__sweep .field__input { flex: 0 1 auto; width: auto; }
+.roster__sweep .btn { margin-left: auto; }
+
+/* A clear-out being looked over: a bar over the rows, which are then the
+   people it would take. It says what removing them costs, and holds the only
+   button that removes anyone, beside the one that leaves them all. On chrome,
+   with a strong border, so it reads as a question put over the list rather
+   than as another row of it. */
+.roster__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-2) var(--gap-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--chrome);
+}
+
+.roster__warning {
+  flex: 1 1 24rem;
+  margin: 0;
+  line-height: var(--lh-m);
+}
+
+/* The key at the foot of the roster: each role and what it may do, lowest
+   first, the name set against its sentence the way the Getting around tables
+   set a key against what it does. It is read once and then glanced back at,
+   so the sentences stay in the quiet ink and the names carry the weight — and
+   it comes after the list, which is what the dialog is opened for. */
+.roster__key {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--gap-1) var(--gap-3);
+  margin: 0;
+  line-height: var(--lh-m);
+}
+
+.roster__key dt { font-weight: var(--fw-semibold); }
+
+.roster__key dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Who they are: the name, You beside it when it is, and the address under it
+   in the quiet ink, since the name is what the row is about. */
+.roster__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--gap-2);
+  min-width: 12rem;
+}
+
+.roster__name { font-weight: var(--fw-semibold); }
+
+.roster__email {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* A select the height of a chip, so an administrator's rows stand no taller
+   than everyone else's. */
+.roster__role {
+  width: auto;
+  min-height: var(--chip-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Add a person: name, address and role in one row, the button at the end. On
+   a phone the boxes wrap and the row becomes a short form. */
+.roster__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.roster__add .field__input { flex: 1 1 10rem; }
+.roster__add .field__select { flex: 0 1 auto; width: auto; }
+
+/* Said over the empty stage, in the middle of it, when there is no map to show.
+   Above the zoom stack, which is the only other thing floating over the stage. */
+.notice {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-3);
+  width: min(420px, calc(100% - 2 * var(--space-100)));
+  height: max-content;
+  padding: var(--space-100);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(12% * var(--shadow-weight)));
+}
+
+.notice[hidden] { display: none; }
+
+.notice__title {
+  margin: 0;
+  font-size: var(--fs-400);
+  font-weight: var(--fw-semibold);
+}
+
+.notice__text {
+  margin: 0;
+  font-size: var(--fs-300);
+  line-height: var(--lh-m);
+}
+
+/* The way out is a chip like any other, not a blue underlined link. */
+.notice .btn {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Prose, so a step up from the controls' 13px, with room between the lines. */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  font-size: var(--fs-300);
+  line-height: var(--lh-m);
+}
+
+.about p { margin: 0; }
+
+/* Getting around is the same modal again, centered on the page, since it is
+   read on its own rather than beside anything, and wide: its tables' cells are
+   sentences, and narrow they would run to a column of words. */
+.dialog--getting-around {
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100vw - 2 * var(--dialog-inset)));
+}
+
+/* A sentence on moving about the map, then the shortcuts in groups, each a
+   small heading over its table. At the prose size, like About. */
+.shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  font-size: var(--fs-300);
+  line-height: var(--lh-m);
+}
+
+.shortcuts p { margin: 0; }
+
+/* Groups stand further apart than the paragraphs, so each reads as one. */
+.shortcuts__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-1);
+  margin-top: var(--gap-3);
+}
+
+.shortcuts__heading {
+  margin: 0;
+  font-size: var(--fs-300);
+  font-weight: var(--fw-semibold);
+}
+
+/* Keys and gestures on the left, what they do on the right, a rule between
+   rows. At the prose size, like About, since every cell is a sentence. */
+.keys {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-300);
+  line-height: var(--lh-m);
+}
+
+.keys th,
+.keys td {
+  padding: var(--gap-2) var(--gap-3) var(--gap-2) 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.keys th:last-child,
+.keys td:last-child { padding-right: 0; }
+
+.keys th {
+  font-size: var(--fs-200);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.keys td { border-top: 1px solid var(--line); }
+.keys tbody tr:first-child td { border-top: none; }
+.keys td:first-child { width: 42%; }
+
+/* The link endings are typed, so they are set as code, and may break
+   anywhere rather than push the table wider than the dialog. */
+.keys code {
+  padding: 0 var(--gap-1);
+  border-radius: var(--radius-s);
+  background: var(--chrome);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* The palette first, then the picker for the one colour chosen from it. */
+.palette-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+.palette-editor__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  min-width: 0;
+}
+
+.palette-editor__label {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Why the swatches here and the shapes behind them are not the same colours:
+   said only where they are not. This is the one rule outside tokens.css that
+   names the theme, and it does so because the sentence is only true in one. */
+.palette-editor__note {
+  display: none;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .palette-editor__note { display: block; }
+
+.palette-editor__sizes {
+  display: flex;
+  gap: var(--gap-1);
+  margin-bottom: var(--gap-2);
+}
+
+.palette-size { flex: 1 1 0; }
+
+/* The size in force is filled in, not merely outlined: among three identical
+   chips a border alone does not say which one you are on. */
+.palette-size--on {
+  background: var(--selection);
+  border-color: var(--selection);
+  color: var(--selection-ink);
+  font-weight: var(--fw-semibold);
+}
+
+.palette-size--on:hover { background: var(--selection); }
+
+/* Always open, never behind a button. Saturation runs across the area and
+   brightness up it, over the pure hue the strip below is set to (--hue, from
+   script). The thumb may hang past the edge, so nothing here clips. */
+.picker__area {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background:
+    linear-gradient(to top, #000, rgb(0 0 0 / 0)),
+    linear-gradient(to right, #fff, rgb(255 255 255 / 0)),
+    var(--hue, #f00);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.picker__area:focus-visible,
+.picker__hue:focus-visible {
+  outline: 2px solid var(--selection);
+  outline-offset: 2px;
+}
+
+.picker__thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--r-neutral-white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+/* A range input, so the keyboard comes free; only the look is its own. */
+.picker__hue {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  margin: var(--gap-1) 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: linear-gradient(to right,
+    #f00, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00);
+  cursor: pointer;
+}
+
+.picker__hue::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--r-neutral-white);
+  border-radius: 50%;
+  background: var(--hue, #f00);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+}
+
+.picker__hue::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--r-neutral-white);
+  border-radius: 50%;
+  background: var(--hue, #f00);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+}
+
+.picker__hue::-moz-range-track { background: transparent; }
+
+.picker__hex {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.picker__chip {
+  flex: none;
+  width: var(--chip-h);
+  height: var(--chip-h);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+}
+
+.picker__hex .field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- a phone, held upright ------------------------------------------------ */
+
+/* Portrait on a screen this narrow there is no room for a column at either side
+   of the map, so the map takes the width. The hierarchy panel goes — the diagram
+   is already the view of the same thing — and so does the footer, whose counts
+   and status are the least of what the map is owed. The details panel stays,
+   because what is selected is the one thing the map itself cannot say, but it
+   comes back as a sheet across the foot of the screen: a bar naming the
+   selection, which opens over the map to show its fields and shuts back down to
+   the bar. It is the same data-details state as the wide layout's fold, so the
+   bar and the Collapse toggle in the panel's own foot are one switch. */
+@media (max-width: 640px) and (orientation: portrait) {
+  :root { --phone: 1; }
+
+  /* A phone's toolbars slide in and out of the way and 100vh does not notice,
+     which would leave the foot of the sheet under them. */
+  body { height: 100dvh; }
+
+  /* The header's chips run to twice the width of a screen this narrow, and a row
+     that overflows leaves Sign out and About off the edge for good — the page
+     itself does not scroll. So the brand takes a row of its own and the chips
+     take the next one, where they stay one row and are swiped along. Two rows,
+     whatever arrives later: the identity chip lengthens the strip rather than
+     wrapping it, so the stage is not resized under a map already fitted to it. */
+  .header { flex-wrap: wrap; }
+
+  .header__actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  /* The chips keep their own width and the strip scrolls past them: left to
+     shrink, they squeeze the words out of sight instead. */
+  .header__actions > * { flex: none; }
+
+  .panel--menu,
+  .footer { display: none; }
+
+  /* The layer control stays: hiding a layer is how a map is read on a small
+     screen. It gives up its titles for the two controls, which are what is
+     actually pressed, and the row keeps the layer's name as its tooltip. */
+  .layers { font-size: 10px; }
+  .layers__name { max-width: 84px; }
+
+  /* The two controls sit in opposite corners, so neither has to give way to
+     the other on a narrow screen — they only have to clear the header. */
+  .add-shapes { top: var(--gap-2); left: var(--gap-2); }
+
+  /* The marker tray has the same corner, and its controls step up to a size a
+     finger lands on: here it is pressed by the bluntest pointer there is. */
+  .tray {
+    --chip-h: 32px;
+    top: var(--gap-2);
+    left: var(--gap-2);
+    max-width: calc(100% - 2 * var(--gap-2));
+  }
+
+  /* The sheet is a row of the layout rather than something floating over it, so
+     the map keeps a stage of its own to be fitted to and the zoom stack never
+     ends up underneath it. The row snaps between its two heights, as the panels
+     either side of a wide map do: animating it would leave the stage still
+     growing when the map is first fitted to it, and the map off centre. */
+  .main {
+    --bar-h: 40px;
+    --sheet-h: 50dvh;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) var(--sheet-h);
+  }
+
+  /* Shut, the row is the bar's own height and the hairline above it, which it
+     has to find room for as well. */
+  .main[data-details="collapsed"] { --sheet-h: calc(var(--bar-h) + 1px); }
+
+  /* It sits under the map rather than beside it, so the line, the corners and
+     the lift are all at its top edge. */
+  .panel--details {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    box-shadow: 0 -2px 12px rgb(0 0 0 / calc(10% * var(--shadow-weight)));
+  }
+
+  /* The bar is the switch here, so the foot's toggle stands down. */
+  .panel--details > .panel__foot { display: none; }
+
+  /* Shut, the sheet is the bar and nothing else. The fields the wide layout's
+     rail already drops; the actions would ride on below the edge, where the
+     panel's overflow cuts them off — reachable by keyboard, and scrolling the
+     bar out of its own sheet when they were reached. */
+  .main[data-details="collapsed"] .panel--details > .panel__actions { display: none; }
+
+  .details-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-2);
+    flex: none;
+    height: var(--bar-h);
+    padding: 0 var(--space-075);
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: var(--fs-200);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* What is selected, in the map's own words, cut short rather than wrapped. */
+  .details-bar__name {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Pointing the way the sheet would move if pressed, like the collapse icon.
+     The one thing here that moves: it changes nothing about the layout, so the
+     map is not being measured while it runs. */
+  .details-bar__chevron {
+    flex: none;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-soft);
+    transition: transform 180ms ease;
+  }
+
+  .main[data-details="collapsed"] .details-bar__chevron { transform: rotate(180deg); }
+
+  /* A field under 16px is a field the phone zooms the whole page in on when it
+     is tapped, and leaves zoomed. The sheet's controls are the only ones a
+     phone types into, so they are the ones that step up. */
+  .details .field__input,
+  .details .field__select,
+  .assistant .field__input {
+    font-size: var(--fs-400);
+  }
+
+  /* The sheet is as wide as the screen already. */
+  .main[data-column="assistant"] { --details-w: auto; }
+}
+
+/* Four columns do not fit a phone, and a row whose buttons are off the right
+   edge is a row that cannot be acted on. Each one becomes a small card instead:
+   the name, then when and by whom, then what can be done with it. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .versions thead,
+  .roster thead { display: none; }
+
+  .versions,
+  .versions tbody,
+  .versions td,
+  .roster,
+  .roster tbody,
+  .roster td { display: block; }
+
+  .versions tr,
+  .roster tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-2);
+    padding: var(--gap-2) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .versions tbody tr:first-child,
+  .roster tbody tr:first-child { border-top: none; }
+
+  /* A cell may be narrower than its words: a flex item will not shrink past
+     them otherwise, and a long version name carried the whole card off the
+     right-hand edge with it rather than being cut. */
+  .versions td,
+  .versions td:first-child,
+  .versions td:last-child,
+  .roster td,
+  .roster td:first-child,
+  .roster td:last-child {
+    min-width: 0;
+    padding: 0;
+    border: none;
+  }
+
+  /* The name takes a line of its own; the smaller facts share the next, and
+     the actions come last. Each is as wide as the card, not the width the
+     table gave it — on the roster the 1% that keeps the action column tight
+     on a wide screen made a box its button spilled out of, over the date. */
+  .versions td:first-child,
+  .versions td:last-child,
+  .roster td:first-child { flex: 1 1 100%; width: auto; }
+
+  .roster td:last-child { width: auto; }
+
+  .versions__when,
+  .versions__by { color: var(--ink-soft); }
+
+  /* Five actions on a shared row are wider than a phone, so they wrap. */
+  .versions__name { width: auto; }
+  .versions__actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  /* The row is the card now, so it carries the mark of the one that is open. */
+  .versions tr[data-open="true"] td,
+  .roster tr[data-open="true"] td { background: none; }
+
+  .versions tr[data-open="true"],
+  .roster tr[data-open="true"] {
+    padding-left: var(--gap-2);
+    background: var(--chrome);
+    border-radius: var(--radius-s);
+  }
+}
